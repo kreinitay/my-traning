@@ -708,6 +708,10 @@ body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!importan
 .tlcnt .tlpair{gap:8px}.tlcnt label{display:flex;flex-direction:column;align-items:center;gap:2px}.tlcnt label small{font-size:10px;color:var(--muted);white-space:nowrap}
 .tltot{margin-top:6px;font-size:12px;font-weight:800;color:var(--accent)}
 .pcnote{margin-top:8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:13px}
+.spdbox{margin-top:12px;text-align:start}.spdleg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.spdleg span{font-size:12px;padding:4px 8px;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%,transparent)}.spdleg b{color:var(--accent);margin-inline-end:3px}
+.spdroll{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.spdnums{display:flex;gap:6px}.spdnums b{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:20px;font-weight:900;background:var(--accent);color:var(--onaccent,#fff)}
+.spdset{padding:8px 10px;border-radius:12px;background:var(--card2,var(--card));margin:6px 0}.spdset small{display:block;color:var(--muted);font-size:11px}
+.spdlog{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px;font-size:12px}.spdlog{column-gap:12px;row-gap:6px}.spdg{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.spdg>span{color:var(--muted);margin-inline-end:2px}.spdg>b{min-width:16px;text-align:center}.spdlog .chip{padding:4px 8px}.spdlog>b{min-width:16px;text-align:center}
 </style>
 </head>
 <body class="home">
@@ -6843,6 +6847,46 @@ const _tlEx2=tlEx;tlEx=function(plan,s,e){let h=_tlEx2(plan,s,e);try{h=h.replace
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.tlcnt)return;const[,id,fi,f,j]=t.dataset.tlcnt.split(':'),o=hShot(+id,+fi);o.cnt=o.cnt||{};o.cnt[f]=o.cnt[f]||[];
   o.cnt[f][+j]=t.value===''?undefined:+t.value;if(t.value!=='')o.done=true;save();const card=t.closest('.tldrill'),y=window.scrollY;renderTL();window.scrollTo(0,y);});
 
+/* ================= "Moves at speed" → 5-level drill (5 sets × 3 runs, layup every run) ================= */
+const SPD_N='Moves at speed: 5 levels';
+const SPD_MOVES=['Crossover','Behind the back','Between the legs','Spin','Hesitation'];
+const SPD_SETS=[['Just the moves','5 moves up the court, same speed the whole way.','Mistakes'],['Speed change','Slow into the move, explode out of it.','Mistakes'],['Speed change','Same as set 2 — lower and faster.','Mistakes'],
+ ['Speed change + 🐯 animal','Say an animal name out loud on every move. Keep dribbling!','Forgot the animal'],['🎲 Moves by number + 🎨 color','A friend calls 5 numbers (or tap 🎲). Do that move and say a color on every move.','Wrong move / no color']];
+Object.assign(H2.speed,{n:SPD_N,big:'5 × 3',unit:'runs',min:10,mode:'sets5',
+  txt:'5 sets × 3 runs. Every run = 5 dribble moves up the court, then a normal layup — score it! Set 1: just the moves, no speed change. Sets 2–3: change speed (slow in, fast out). Set 4: speed changes + say an animal name on every move. Set 5: moves by number — 1 crossover · 2 behind the back · 3 between the legs · 4 spin · 5 hesitation. A friend calls 5 numbers (or tap 🎲) and you say a color on every move.'});
+HHOW[SPD_N]=[['Set 1 (3 runs): 5 moves up the court at one steady speed, then a normal layup.','Sets 2–3 (3 runs each): change speed on every move — slow down into it, explode out of it. Layup at the end.','Set 4 (3 runs): like set 2, and say a different animal name out loud on every move. Eyes up.',
+  'Set 5 (3 runs): numbers = moves — 1 crossover, 2 behind the back, 3 between the legs, 4 spin, 5 hesitation. A friend calls 5 numbers (or 🎲 in the app). Say a color on every move.','Log every set: layups made (out of 3), times the ball got away, and mistakes.'],['Picking up the ball between moves','Looking down at the ball','A lazy layup — it has to go in']];
+function spdNums(){const o=[];while(o.length<5){const n=1+Math.floor(Math.random()*5);if(n!==o[o.length-1])o.push(n);}return o;}
+let SPDN=spdNums();
+const spdLegend=()=>`<div class="spdleg">${SPD_MOVES.map((m,i)=>`<span><b>${i+1}</b> ${m}</span>`).join('')}</div>`;
+const spdRoll=()=>`<div class="spdroll"><div class="spdnums">${SPDN.map(n=>`<b>${n}</b>`).join('')}</div><button class="chip" data-spdroll>🎲 New 5 numbers</button><button class="chip" data-spdsay>🔊 Say them</button></div>`;
+/* log storage = the same place as the training log (hoops shots) */
+function spdRec(id,fi){const r=hShot(id,fi);r.cnt=r.cnt||{};['lay','lost','mis'].forEach(f=>r.cnt[f]=r.cnt[f]||[]);return r;}
+function spdCalc(r){const L=r.cnt.lay||[],n=L.filter(x=>x!=null).length,m=L.reduce((a,x)=>a+(+x||0),0);if(n){r.c={lay:{m,a:n*3}};r.done=true;}else delete r.c;}
+function spdTot(r){const C=r.cnt||{},L=(C.lay||[]).filter(x=>x!=null);if(!L.length)return '';const s=a=>(a||[]).reduce((x,y)=>x+(+y||0),0);return `🏀 Layups ${s(C.lay)}/${L.length*3} · ball got away ${s(C.lost)} · mistakes ${s(C.mis)}`;}
+/* workout screen: legend, 🎲 numbers and quick log for each set */
+function spdPanel(sid,fi){const r=spdRec(sid,fi),C=r.cnt;return `<div class="spdbox">${spdLegend()}${spdRoll()}
+  ${SPD_SETS.map(([t,h,mis],j)=>`<div class="spdset"><div><b>Set ${j+1} · ${t}</b><small>${h}</small></div><div class="spdlog">
+    <span class="spdg"><span>🏀 Layups</span>${[0,1,2,3].map(v=>`<button class="chip ${C.lay[j]===v?'on':''}" data-spdlay="${sid}:${fi}:${j}:${v}">${v}/3</button>`).join('')}</span>
+    <span class="spdg"><span>Ball got away</span><button class="chip" data-spdst="${sid}:${fi}:lost:${j}:-1">−</button><b>${C.lost[j]||0}</b><button class="chip" data-spdst="${sid}:${fi}:lost:${j}:1">+</button></span>
+    <span class="spdg"><span>${mis}</span><button class="chip" data-spdst="${sid}:${fi}:mis:${j}:-1">−</button><b>${C.mis[j]||0}</b><button class="chip" data-spdst="${sid}:${fi}:mis:${j}:1">+</button></span></div></div>`).join('')}
+  ${spdTot(r)?`<div class="tltot">📊 ${spdTot(r)}</div>`:''}</div>`;}
+const _renderWSPD=renderW;renderW=function(){_renderWSPD();try{if(!W||W.plan.key!=='hoop')return;const st=W.steps[W.i];if(!st||st.title!==SPD_N)return;const s=HOOP.S[W.id],fi=hIdx(s,H2.speed);if(fi<0)return;
+  const b=$('woBody');b&&b.insertAdjacentHTML('beforeend',`<div id="spdW">${spdPanel(s.id,fi)}</div>`);}catch(e){console.warn('spd',e);}};
+function spdRedraw(sid,fi){const w=$('spdW');if(w)w.innerHTML=spdPanel(sid,fi);if($('v-tlog')&&$('v-tlog').classList.contains('on')){const y=window.scrollY;renderTL();window.scrollTo(0,y);}}
+document.addEventListener('click',e=>{const t=e.target;let b;
+  if(t.closest('[data-spdroll]')){SPDN=spdNums();document.querySelectorAll('.spdnums').forEach(x=>x.innerHTML=SPDN.map(n=>`<b>${n}</b>`).join(''));return;}
+  if(t.closest('[data-spdsay]')){try{speak(SPDN.join(', '),true);}catch(x){}return;}
+  if(b=t.closest('[data-spdlay]')){const[sid,fi,j,v]=b.dataset.spdlay.split(':').map(Number),r=spdRec(sid,fi);r.cnt.lay[j]=r.cnt.lay[j]===v?null:v;spdCalc(r);save();spdRedraw(sid,fi);return;}
+  if(b=t.closest('[data-spdst]')){const[sid,fi,f,j,d]=b.dataset.spdst.split(':'),r=spdRec(+sid,+fi);r.cnt[f][+j]=Math.max(0,(+r.cnt[f][+j]||0)+(+d));save();spdRedraw(+sid,+fi);return;}});
+/* training log: rows for the 5 sets */
+const _tlHoopDrillSPD=tlHoopDrill;tlHoopDrill=function(s,d,fi){let h=_tlHoopDrillSPD(s,d,fi);if(d.mode!=='sets5')return h;try{const key=`hoop:${s.id}:${fi}`,r=(((ST.hoop.shots||{})[s.id]||{})[fi])||{},C=r.cnt||{};
+  const rows=SPD_SETS.map(([t,,mis],j)=>`<div class="tlrow tlcnt"><span>Set ${j+1}<small class="muted" style="display:block;font-size:10px">${t}</small></span><span class="tlpair">
+    <label><small>Layups /3</small>${numIn(`data-tlcnt="${key}:lay:${j}" max="3"`,(C.lay||[])[j],'0–3')}</label><label><small>Ball got away</small>${numIn(`data-tlcnt="${key}:lost:${j}"`,(C.lost||[])[j],'0')}</label><label><small>${mis}</small>${numIn(`data-tlcnt="${key}:mis:${j}"`,(C.mis||[])[j],'0')}</label></span></div>`).join('');
+  const tot=spdTot(r);h=h.replace(/<div class="tlrow"><span class="muted">Just do it — mark how it felt<\/span>/,`${tot?`<div class="tltot">📊 ${tot}</div>`:''}${spdLegend()}${rows}<div class="tlrow"><span class="muted">Mark it done</span>`);}catch(e){console.warn('spdtl',e);}return h;};
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.tlcnt||!/:lay:/.test(t.dataset.tlcnt))return;const[,id,fi]=t.dataset.tlcnt.split(':'),r=spdRec(+id,+fi);
+  r.cnt.lay=r.cnt.lay.map(x=>x==null?x:Math.min(3,Math.max(0,+x)));spdCalc(r);save();});
+
 /* ================= HEBREW (עברית) ================= */
 // Exact texts
 const HE={
@@ -7116,6 +7160,12 @@ Object.assign(AR,{'Elbow 4-minute (makes)':'المرفق 4 دقائق (ناجح�
  ['🏀 Game today — save your legs','🏀 משחק היום — תשמור על הרגליים','🏀 مباراة اليوم — وفّر ساقيك'],['🏀 Game tomorrow — fresh legs','🏀 משחק מחר — רגליים רעננות','🏀 مباراة غدًا — ساقان منتعشتان'],['🔥 Push-up max day too — lighter arms','🔥 גם יום מקסימום שכיבות — ידיים קלות יותר','🔥 يوم الضغط الأقصى أيضًا — ذراعان أخف'],
  ['🦵 Jump power today too — lighter legs (jump first!)','🦵 גם אימון קפיצה היום — רגליים קלות יותר (קודם קפיצות!)','🦵 تمرين قفز قوي اليوم أيضًا — ساقان أخف (اقفز أولًا!)'],['Max pull-ups in one go','מקסימום מתח ברצף','أقصى عقلات متتالية'],['📏 Check-in test','📏 מבחן ביניים','📏 اختبار مرحلي']];
  X.forEach(([e,h,a])=>{HE[e]=h;AR[e]=a;});[['moves','מהלכים','حركات'],['lost','איבודים','فقدان'],['Round','סבב','جولة'],['Check-in test today','מבחן ביניים היום','اختبار مرحلي اليوم']].forEach(([e,h,a])=>{HE_PH.push([e,h]);AR_PH.push([e,a]);});HE_PH.sort((x,y)=>y[0].length-x[0].length);AR_PH.sort((x,y)=>y[0].length-x[0].length);})();
+(()=>{const X=[['Moves at speed: 5 levels','מהלכים במהירות: 5 שלבים','حركات بسرعة: 5 مستويات'],['Just the moves','רק המהלכים','الحركات فقط'],['Speed change','שינוי מהירות','تغيير السرعة'],['Speed change + 🐯 animal','שינוי מהירות + 🐯 חיה','تغيير السرعة + 🐯 حيوان'],['🎲 Moves by number + 🎨 color','🎲 מהלכים לפי מספר + 🎨 צבע','🎲 حركات حسب الرقم + 🎨 لون'],
+ ['5 moves up the court, same speed the whole way.','5 מהלכים לאורך המגרש, באותה מהירות כל הדרך.','5 حركات على طول الملعب، بنفس السرعة طوال الطريق.'],['Slow into the move, explode out of it.','לאט לתוך המהלך, פיצוץ החוצה ממנו.','ببطء إلى الحركة، وانفجر منها.'],['Same as set 2 — lower and faster.','כמו סט 2 — נמוך ומהיר יותר.','مثل المجموعة 2 — أخفض وأسرع.'],
+ ["Say an animal name out loud on every move. Keep dribbling!",'תגיד שם של חיה בקול בכל מהלך. אל תפסיק לכדרר!','قل اسم حيوان بصوت عالٍ في كل حركة. استمر بالمراوغة!'],['A friend calls 5 numbers (or tap 🎲). Do that move and say a color on every move.','חבר קורא 5 מספרים (או לחץ 🎲). עשה את המהלך ותגיד צבע בכל מהלך.','صديق ينادي 5 أرقام (أو اضغط 🎲). نفّذ الحركة وقل لونًا في كل حركة.'],
+ ['Mistakes','טעויות','أخطاء'],['Forgot the animal','שכחתי חיה','نسيت الحيوان'],['Wrong move / no color','מהלך לא נכון / בלי צבע','حركة خاطئة / بلا لون'],['🎲 New 5 numbers','🎲 5 מספרים חדשים','🎲 5 أرقام جديدة'],['🔊 Say them','🔊 תקריא','🔊 اقرأها'],['Layups','לייאפים','سلّات'],['Lost','איבודים','فقدان'],['Layups /3','לייאפים /3','سلّات /3'],
+ ['Crossover','קרוסאובר','كروس أوفر'],['Behind the back','מאחורי הגב','خلف الظهر'],['Between the legs','בין הרגליים','بين الساقين'],['Spin','סיבוב','دوران'],['Hesitation','היסוס','تردد']];
+ X.forEach(([e,h,a])=>{HE[e]=h;AR[e]=a;});[['Layups','לייאפים','سلّات'],['ball got away','הכדור ברח','الكرة أفلتت'],['mistakes','טעויות','أخطاء']].forEach(([e,h,a])=>{HE_PH.push([e,h]);AR_PH.push([e,a]);});HE_PH.sort((x,y)=>y[0].length-x[0].length);AR_PH.sort((x,y)=>y[0].length-x[0].length);})();
 if(LANG!=='en'){trNode(document.body);document.addEventListener('DOMContentLoaded',()=>trNode(document.body));}
 
 // one time: plan the redo days for the pull-up days you didn't finish (Nov 8–15)
