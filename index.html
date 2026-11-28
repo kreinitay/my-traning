@@ -702,6 +702,12 @@ body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!importan
 .evinl{display:block;margin-top:8px}.evli{display:flex;gap:8px;align-items:center;margin:5px 0}.evli span{flex:1}.evli span.dn{text-decoration:line-through;opacity:.55}
 .evck{width:24px;height:24px;border-radius:7px;border:2px solid var(--accent);background:transparent;color:var(--onaccent,#fff);font-weight:900;flex:none}.evck.on{background:var(--accent)}.evx{border:0;background:transparent;color:var(--muted);font-size:16px}
 .evtog label{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.tlamt{font-size:12px;font-weight:700;color:var(--accent);margin-top:2px}
+.tlwhat{margin-top:4px}.tlwhat p{margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}.tlwhat details{margin-top:4px}.tlwhat summary{font-size:12px;font-weight:700;cursor:pointer;color:var(--soft,var(--muted))}
+.tlwhat .hhow{margin:6px 0 0;padding-inline-start:18px;font-size:12px}.tlwhat .hmist{font-size:11px;margin-top:4px;color:#ff8a8a}
+.tlcnt .tlpair{gap:8px}.tlcnt label{display:flex;flex-direction:column;align-items:center;gap:2px}.tlcnt label small{font-size:10px;color:var(--muted);white-space:nowrap}
+.tltot{margin-top:6px;font-size:12px;font-weight:800;color:var(--accent)}
+.pcnote{margin-top:8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:13px}
 </style>
 </head>
 <body class="home">
@@ -6814,6 +6820,29 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-q="qev"]'))ret
 const _aggrEV=aggr;aggr=function(){const a=_aggrEV();try{a.evN=LF.ev.length;}catch(e){}return a;};
 BADGES.push(['ev1','📌','Planner','Add your first calendar event',a=>a.evN>=1],['ev20','🗓','Organized','Add 20 calendar events',a=>a.evN>=20]);BCMAP.app+=' ev1 ev20';
 
+/* ================= TRAINING LOG 2: what to do on every drill + more to log in hoops ================= */
+function tlKind(d){const t=(d.n+' '+(d.txt||'')).toLowerCase();
+  if(/jump stop|pivot|footwork|triple threat/.test(t))return 'foot';
+  if(/dribbl|crossover|between the legs|behind the back|spider|ball.?handling|two.?ball|pound/.test(t))return 'drib';
+  if(/pass/.test(t))return 'pass';if(/slide|closeout|close-out|stance|defen|zig/.test(t))return 'def';if(/sprint|suicide|baseline to baseline|conditioning|full.court run/.test(t))return 'run';
+  if(/rebound|tip/.test(t))return 'reb';if(/warm|stretch|cool/.test(t))return 'warm';return 'gen';}
+const TLK={drib:[['moves','Moves done','#'],['lost','Ball got away','0']],pass:[['good','Good passes','#'],['bad','Bad passes','0']],def:[['reps','Reps / lengths','#'],['form','Low & fast (1–5)','1–5']],
+  run:[['time','Time (sec)','sec'],['reps','Rounds','#']],foot:[['reps','Clean reps','#'],['bad','Travels / mistakes','0']],reb:[['reps','Rebounds','#'],['miss','Missed','0']],gen:[['reps','How many I did','#']]};
+const TLKS={moves:'moves',lost:'lost',good:'good',bad:'bad',reps:'reps',form:'form',time:'sec',miss:'missed'};
+function tlRounds(d){const m=String(d.big||'').match(/(\d+)\s*×\s*(\d+)/);return m?{n:+m[1],each:+m[2]}:{n:1,each:parseInt(d.big)||0};}
+function tlDescH(txt,how){if(!txt&&!how)return '';return `<div class="tlwhat">${txt?`<p>${txt}</p>`:''}${how?`<details><summary>📖 Step by step</summary>${how}</details>`:''}</div>`;}
+const _tlHoopDrill2=tlHoopDrill;tlHoopDrill=function(s,d,fi){let h=_tlHoopDrill2(s,d,fi);try{
+  const amt=`${d.big?esc(String(d.big))+' '+esc(d.unit||''):''}${d.min?` · ~${d.min} min`:''}`;
+  h=h.replace(/(<div class="tldh">[\s\S]*?<\/div>)/,`$1<div class="tlamt">${amt}</div>${tlDescH(esc(d.txt||''),hHowHtml(d.n))}`);
+  if(hMode(d)==='done'){const k=tlKind(d);if(k!=='warm'){const F=TLK[k],R=tlRounds(d),key=`hoop:${s.id}:${fi}`,r=(((ST.hoop.shots||{})[s.id]||{})[fi])||{},C=r.cnt||{};
+    const tot=F.map(([f])=>{const a=(C[f]||[]).filter(x=>x!=null&&x!=='');if(!a.length)return '';const v=f==='form'?(a.reduce((x,y)=>x+ +y,0)/a.length).toFixed(1):a.reduce((x,y)=>x+ +y,0);return `${v} ${TLKS[f]}`;}).filter(Boolean).join(' · ');
+    const rows=Array.from({length:R.n},(_,j)=>`<div class="tlrow tlcnt"><span>${R.n>1?`Round ${j+1}${d.unit==='seconds'&&R.each?` · ${R.each}s`:''}`:'This drill'}</span><span class="tlpair">${F.map(([f,l,ph])=>`<label><small>${l}</small>${numIn(`data-tlcnt="${key}:${f}:${j}"`,(C[f]||[])[j],ph)}</label>`).join('')}</span></div>`).join('');
+    h=h.replace(/<div class="tlrow"><span class="muted">Just do it — mark how it felt<\/span>/,`${tot?`<div class="tltot">📊 ${tot}</div>`:''}${rows}<div class="tlrow"><span class="muted">Mark it done</span>`);}}
+  }catch(e){console.warn('tl2',e);}return h;};
+const _tlEx2=tlEx;tlEx=function(plan,s,e){let h=_tlEx2(plan,s,e);try{h=h.replace(/(<div class="tldh">[\s\S]*?<\/div>)/,`$1${tlDescH(esc(e.tip||''),'')}`);}catch(x){}return h;};
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.tlcnt)return;const[,id,fi,f,j]=t.dataset.tlcnt.split(':'),o=hShot(+id,+fi);o.cnt=o.cnt||{};o.cnt[f]=o.cnt[f]||[];
+  o.cnt[f][+j]=t.value===''?undefined:+t.value;if(t.value!=='')o.done=true;save();const card=t.closest('.tldrill'),y=window.scrollY;renderTL();window.scrollTo(0,y);});
+
 /* ================= HEBREW (עברית) ================= */
 // Exact texts
 const HE={
@@ -7081,6 +7110,12 @@ Object.assign(AR,{'Elbow 4-minute (makes)':'المرفق 4 دقائق (ناجح�
  ['Give it a name first','קודם תן לו שם','أعطه اسمًا أولًا'],['🗑 Deleted','🗑 נמחק','🗑 حُذف'],['🗑 Removed from that day','🗑 הוסר מהיום הזה','🗑 أُزيل من ذلك اليوم']];
  X.forEach(([e,h,a])=>{HE[e]=h;AR[e]=a;});
  [['starts','מתחיל','يبدأ'],['ends','נגמר','ينتهي'],['continues','ממשיך','مستمر']].forEach(([e,h,a])=>{HE_PH.push([e,h]);AR_PH.push([e,a]);});HE_PH.sort((x,y)=>y[0].length-x[0].length);AR_PH.sort((x,y)=>y[0].length-x[0].length);})();
+(()=>{const X=[['Moves done','מהלכים שעשיתי','حركات قمت بها'],['Ball got away','הכדור ברח','الكرة أفلتت'],['Good passes','מסירות טובות','تمريرات جيدة'],['Bad passes','מסירות רעות','تمريرات سيئة'],['Reps / lengths','חזרות / אורכים','تكرارات / أطوال'],['Low & fast (1–5)','נמוך ומהיר (1–5)','منخفض وسريع (1–5)'],
+ ['Time (sec)','זמן (שנ׳)','الوقت (ث)'],['Rounds','סבבים','جولات'],['Clean reps','חזרות נקיות','تكرارات نظيفة'],['Travels / mistakes','צעדים / טעויות','مشي / أخطاء'],['Rebounds','ריבאונדים','ريباوند'],['Missed','פספוסים','ضائعة'],['How many I did','כמה עשיתי','كم فعلت'],
+ ['This drill','התרגיל הזה','هذا التمرين'],['Mark it done','סמן שבוצע','علّمه منجزًا'],['📖 Step by step','📖 שלב אחרי שלב','📖 خطوة بخطوة'],['🎯 Test tomorrow — easy day','🎯 מבחן מחר — יום קל','🎯 اختبار غدًا — يوم سهل'],['💪 3rd pull day in a row — lighter','💪 יום מתח שלישי ברצף — קל יותר','💪 ثالث يوم عقلة متتالي — أخف'],
+ ['🏀 Game today — save your legs','🏀 משחק היום — תשמור על הרגליים','🏀 مباراة اليوم — وفّر ساقيك'],['🏀 Game tomorrow — fresh legs','🏀 משחק מחר — רגליים רעננות','🏀 مباراة غدًا — ساقان منتعشتان'],['🔥 Push-up max day too — lighter arms','🔥 גם יום מקסימום שכיבות — ידיים קלות יותר','🔥 يوم الضغط الأقصى أيضًا — ذراعان أخف'],
+ ['🦵 Jump power today too — lighter legs (jump first!)','🦵 גם אימון קפיצה היום — רגליים קלות יותר (קודם קפיצות!)','🦵 تمرين قفز قوي اليوم أيضًا — ساقان أخف (اقفز أولًا!)'],['Max pull-ups in one go','מקסימום מתח ברצף','أقصى عقلات متتالية'],['📏 Check-in test','📏 מבחן ביניים','📏 اختبار مرحلي']];
+ X.forEach(([e,h,a])=>{HE[e]=h;AR[e]=a;});[['moves','מהלכים','حركات'],['lost','איבודים','فقدان'],['Round','סבב','جولة'],['Check-in test today','מבחן ביניים היום','اختبار مرحلي اليوم']].forEach(([e,h,a])=>{HE_PH.push([e,h]);AR_PH.push([e,a]);});HE_PH.sort((x,y)=>y[0].length-x[0].length);AR_PH.sort((x,y)=>y[0].length-x[0].length);})();
 if(LANG!=='en'){trNode(document.body);document.addEventListener('DOMContentLoaded',()=>trNode(document.body));}
 
 // one time: plan the redo days for the pull-up days you didn't finish (Nov 8–15)
