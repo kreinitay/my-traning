@@ -881,6 +881,18 @@ body.fx-extra .stat{transition:transform .2s ease}body.fx-extra .stat:active{tra
 body.noanim #splash *{opacity:1!important}body.noanim #splash .sarc{stroke-dashoffset:0!important}
 #splash b.spt::before{content:'Train '}#splash b.spt::after{content:' Play'}
 #splash .spl-tag::before{content:'Train · Track · Play'}
+/* v93 */
+.cbtw{margin:8px 0;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,var(--card));border:1px dashed color-mix(in srgb,var(--accent) 60%,transparent);font-size:13px}
+.cbtws{display:block;color:var(--accent)!important;font-weight:700}
+.hxbox{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+.hxrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.hxl{font-weight:800;font-size:13px;flex:1 1 100%}
+.hxd{display:flex;gap:4px;flex:1}.hxd .chip{min-width:34px;padding:6px 0;justify-content:center;text-align:center}
+.hxd .chip.bz{opacity:.45}.hxd .chip:disabled{opacity:.25}
+.hxx{flex:none}
+.hxadd{margin:0!important}
+#clkP small{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}
+details.hhowbox[open] summary{margin-bottom:6px}
 </style>
 </head>
 <body class="home">
@@ -1569,11 +1581,11 @@ function hAllowed(t,d){const nx=new Date(d);nx.setDate(d.getDate()+1);const pv=n
   if(t==='cond'&&(pv.getDay()===5||hGame(pv)))return false; // no conditioning after Friday gym or a game
   return true;}
 function hMissed(s){const k=hsOf(ST.hoop,s.id);if(k==='skip'||k==='sick')return true;const t=new Date();t.setHours(0,0,0,0);return !k&&s.date<t;}
-function hoopTypes(){const S=ST.hoop,B=HOOP_S.slice(0,HBASE),f3=S.force3||{};
+function hoopTypes(){const S=ST.hoop,B=HOOP_S.slice(0,HBASE).concat(window.HMX||[]),f3=S.force3||{};
   B.forEach(s=>{s.off=s.date<HFIRST;});
   for(let w=0;w<HWEEKS;w++){const x=B[w*3+2];if(x.off)continue;
     const prev=w?B.slice((w-1)*3,w*3).filter(s=>!s.off&&!s.del):[];
-    x.off=f3[w]!=null?!f3[w]:!prev.some(hMissed);}
+    x.off=f3[w]!=null?!f3[w]:!prev.some(hMissed);}if(window.hMxOff&&window.HMX)window.hMxOff();
   const act=B.filter(s=>!s.off&&!s.del).sort((a,b)=>a.date-b.date||a.id-b.id);
   let p=S.rot||0;const pend=[];
   act.forEach(s=>{const ok=t=>hAllowed(t,s.date);let pick=null;const i=pend.findIndex(ok);
@@ -2859,7 +2871,7 @@ function hHowOf(n){const k=n.replace(/^Finish \d+\/\d+: /,'');return HHOW[k]||nu
 function hHowHtml(n){const h=hHowOf(n);if(!h)return '';return `<ol class="hhow">${h[0].map(x=>`<li>${x}</li>`).join('')}</ol>${h[1].length?`<div class="hmist">⚠️ Don't: ${h[1].join(' · ')}</div>`:''}`;}
 // add "How to do it" to the drill screen
 const _renderDrill=renderDrill;renderDrill=function(step,body,foot){_renderDrill(step,body,foot);const h=hHowHtml(step.d.n);if(!h)return;
-  const p=body.querySelector('p');p&&p.insertAdjacentHTML('afterend',`<details class="hhowbox"><summary>📖 How to do it</summary>${h}</details>`);};
+  const p=body.querySelector('p');p&&p.insertAdjacentHTML('afterend',`<details class="hhowbox" open><summary>📖 How to do it</summary>${h}</details>`);};
 // sheet: 📖 button on every hoops drill (or long-press the row)
 function hAddHowButtons(sh){sh.querySelectorAll('.steps li').forEach(li=>{const b=li.querySelector('b');if(!b)return;const n=b.textContent.split(':')[0].trim();
   const nm=b.textContent.replace(/: [^:]*$/,'').trim();const key=hHowOf(nm)?nm:(hHowOf(n)?n:null);if(!key)return;li.querySelector('.ahelp')&&li.querySelector('.ahelp').remove();
@@ -4731,7 +4743,7 @@ const hWkOf=iso=>Math.floor((dOf(iso)-HSTART)/(7*864e5));
 function hPerWk(w){let n=2;(ST.hoop.perWk||[]).forEach(e=>{if(e.from<=w)n=e.n;});return n;}
 const _hoopTypesTD=hoopTypes;hoopTypes=function(){const S=ST.hoop,B=HOOP_S.slice(0,HBASE),rem=S.removed||{},mvS=LF.spMove||{};
   const f0=S.force3,f3={...(S.force3||{})};
-  for(let w=0;w<HWEEKS;w++){const n=hPerWk(w),d2=B[w*3+1];if(n===1&&!rem[d2.id]&&!(S.done||{})[d2.id])d2.del=true;if(n===3&&f3[w]==null)f3[w]=true;}
+  for(let w=0;w<HWEEKS;w++){const n=hPerWk(w),d2=B[w*3+1];if(n===1&&!rem[d2.id]&&!(S.done||{})[d2.id])d2.del=true;if(n>=3&&f3[w]==null)f3[w]=true;}
   S.force3=f3;try{_hoopTypesTD();}finally{S.force3=f0;}
   B.forEach(s=>{s.htest=null;s.test=false;s.tday=null;s.mini=null;});
   const SP=[],spWeeks=new Set(),wkOf=d=>Math.floor((d-HSTART)/(7*864e5));
@@ -7497,6 +7509,214 @@ function burst(el){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.t
   for(let i=0;i<12;i++){const p=document.createElement('i');p.className='bpart';const ang=i/12*Math.PI*2,dist=26+Math.random()*18;p.style.cssText=`left:${cx}px;top:${cy}px;background:${cols[i%5]};--dx:${Math.cos(ang)*dist}px;--dy:${Math.sin(ang)*dist}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),650);}}
 try{applyLook();}catch(e){applyLook3();}navDots();
 
+/* ---- step-by-step "how to do it" for every hoops drill (v93) ---- */
+const HHOW2={
+'Warm up':['Jog 2 easy laps of the court.','High knees across the court and back, then leg swings (10 each leg) and arm circles.','2 minutes of easy dribbling: right hand, left hand, crossovers.','Finish with 5–6 easy shots close to the rim.','💡 Easy pace — you should be warm, not tired.'],
+'Form shots close':['Stand 1 metre from the rim on the right side.','Ball on your LEFT hand only, right hand off the ball.','Elbow under the ball, push up and snap your wrist — hold the follow-through (hand like a goose neck) until the ball lands.','Make 10, then move to the middle, then the left side.','💡 Swish or soft off the rim — no hard bricks.'],
+'Catch & shoot mid-range':['Pick a spot around the key (about 4 metres from the rim).','Toss the ball out in front of you with backspin.','Hop into the catch (both feet land together) OR 1-2 step, feet pointing at the rim.','Catch → shoot in one smooth motion, no dribble.','Get 5 makes, then the next spot (5 spots).','💡 Be ready to shoot before the ball reaches your hands.'],
+'Threes':['5 spots: right corner, right wing, top, left wing, left corner.','Stand behind the 3-point line, feet pointing at the rim.','Same shot as mid-range — bend your knees more, the power comes from the legs, not the arms.','3 makes on a spot, then move on.','💡 If you miss short, use more legs.'],
+'Free throws in pairs':['Stand on the line, same routine every time (for example: 3 dribbles, breath, shoot).','Shoot 2 free throws.','Step off the line, walk to the 3-point line and back — like in a game.','Repeat. Count makes and tries.','💡 Same routine every shot = more makes.'],
+'Elbow 4-minute':['Stand at the elbow (corner of the free-throw line).','Start a 4-minute timer.','Shoot, get your own rebound fast, dribble back to the elbow and shoot again.','Count every make until time is up.','💡 Beat your record — but don\'t rush the form.'],
+'Mid-range 4 in a row':['3 spots: right elbow, top of the key, left elbow.','Shoot from spot 1 until you make 4 in a row (a miss starts the count again).','Then move to the next spot.','If you reach 50 shots on one spot, move on anyway.','💡 Pressure shots: treat shot 4 like a game winner.'],
+'🔗 Superset: threes → free throws':['Shoot 3 threes from any spots.','Right away walk fast to the free-throw line.','Shoot 2 free throws.','That is 1 round — do 4 rounds with no break.','💡 Tired legs = how game shots feel.'],
+'Dribble moves (standing)':['Stand in one place, knees bent, eyes up (not on the ball).','30 seconds each: crossover → between the legs → behind the back → in-and-out → your own combo.','Do it low (ball below the knee) and fast.','Both hands every time.','💡 Losing the ball means you are trying hard — just grab it and keep going.'],
+'High layups':['Start from the wing, 2 dribbles to the rim.','Jump as high as you can off one foot.','Let the ball go at the very top of your jump, off the square on the backboard.','2 minutes, count the makes. Rest, then round 2.','💡 Reach up — like you want to touch the rim.'],
+'Pump fake → finish':['Drive to the rim from the wing.','2 metres before the rim: big pump fake — ball up to your chin, eyes on the rim, sell it.','Then go up and finish (layup).','5 from the right side, 5 from the left.','💡 The fake must look real: eyes on the rim, not the floor.'],
+'Attack from the wing':['Start on the wing in triple threat.','1 hard dribble to the rim.','Finish with any of your 10 finishes (layup, reverse, euro, floater…).','Change the finish every time.','💡 Explode on the first dribble.'],
+'Free throws: 8 in a row':['Shoot free throws with your normal routine.','Count makes in a row — a miss starts the count at 0.','Stop when you make 8 in a row, or at 40 shots.','Write how many shots it took.','💡 Breathe out before every shot.'],
+'Moves at speed (cones)':['Put 5 cones or shoes in a line up the court.','Dribble at speed; at each cone do a move: crossover, between the legs, behind the back, hesitation, in-and-out.','Go up with the left hand leading, come back with the right.','Follow the level the app gives you (🎲 numbers).','💡 Change speed after the move — slow → FAST.'],
+'Hard combo':['Pick one hard combo: Key, Spin, Hesi, Pro-hop or Off-hand.','Use a different one than last time.','Full game speed from the 3-point line to the rim.','4 with the right hand, 3 with the left.','💡 Slow once to learn it, then full speed.'],
+'Jump-stop combo':['Start at the top, go LEFT with a crossover.','Eyes on the rim → between the legs → attack the rim.','At the free-throw line, look at the rim (sell the shot).','Jump stop on 2 feet like you are going up for a shot.','Then finish on the OTHER side with the LEFT hand. Mirror it for the right hand.','💡 The jump stop must be on BOTH feet at the same time.'],
+'Full-court layups':['Start under one basket.','Layup, grab the ball before it bounces twice.','Sprint-dribble to the other basket, layup.','3 minutes, count the makes. Rest, round 2.','💡 Stay fast, but every layup off the backboard.'],
+'Sprint → mid-range pull-up':['Start on the baseline.','Sprint to half court and back.','1 dribble, stop, pull-up jumper from mid-range.','15 times. Count makes.','💡 Stop on balance before you shoot — no falling shots.'],
+'Transition round 1':['Sprint from baseline to baseline.','Catch and shoot from a mid-range spot.','Do 5 spots, then 1 three to finish the round.','💡 Run like it\'s a fast break.'],
+'Transition round 2 · mid-range':['Same sprints as round 1.','5 mid-range catch-and-shoots.','💡 Square your feet fast after the sprint.'],
+'Transition round 3 · threes':['Same sprints as round 1.','This time 5 threes.','💡 Tired? Use more legs on the shot.'],
+'Defensive slides':['Stance: feet wide, knees bent, back straight, hands out.','Slide sideways from sideline to sideline for 30 seconds.','Push off the back foot — never cross your feet or click your heels.','💡 Stay low the whole time — burning legs = doing it right.'],
+'Full-court layups each hand':['Start under one basket.','Dribble full court with the right hand, right-hand layup. 10 times.','Then 10 with the left hand.','💡 Speed + control.'],
+'Sprint + 2 free throws':['Sprint down and back (baseline → baseline → baseline).','Go straight to the line, breathing hard.','2 free throws with your routine.','5 rounds. Count makes.','💡 Take one deep breath before the routine.'],
+'Warm up + form shots':['2 easy laps and some stretches (legs, hips, arms).','Form shots close to the rim: 10 with one hand, then 10 with both hands.','Move around the rim: right, middle, left.','💡 Perfect form, not fast.'],
+'Footwork: triple threat':['Triple threat = the position after you catch: knees bent, ball at your hip (the shooting side), you can SHOOT, PASS or DRIVE.','Move 1 — Jab → shot: short quick step forward with one foot (the jab), look at the rim, step back and shoot.','Move 2 — Jab → drive: jab, then drive past to the same side with a long first step and 1 dribble.','Move 3 — Shot fake → 1 dribble: fake the shot (ball up to the chin, don\'t jump), then 1 dribble and shoot or finish.','Move 4 — Pivots: keep one foot on the floor (the pivot foot) and turn forward (front pivot) and backward (reverse pivot), ball protected.','Do each move slowly 5 times, then 5 at game speed. Total 5 minutes.','💡 Never lift your pivot foot before the dribble — that is a travel.'],
+'1-dribble pull-up':['Pick 5 spots around the key, about 1 big step outside mid-range.','From each spot: 1 hard dribble LEFT → stop on 2 feet → jump straight up and shoot.','Then from the same spot: 1 hard dribble RIGHT → stop → shoot.','That\'s 2 shots per spot = 10 shots. Count makes.','💡 Stop and go straight UP — no step-backs, no falling away.'],
+'Shot clock':['Go to a spot and start the 24-second timer.','In those 24 seconds you MUST take at least 5 shots: shoot, get your rebound, dribble back, shoot again.','5 spots = 5 rounds.','After each round: 5 push-ups for every MISS + 7 push-ups for every shot you did not take (under 5).','The app counts your push-ups when you log makes and tries.','💡 Fast rebound, fast feet — but a real shot every time.'],
+'Tired shots':['Sprint down and back.','Right away: 1 three.','Then grab the ball and do 1 layup.','5 rounds, no rest.','💡 Shoot tired like in the 4th quarter.'],
+'Drive & decide':['Put a chair or shoe in the lane as "help defense" (or imagine one).','Drive hard from the wing.','Big gap to the rim → finish with a layup.','Help in the way → jump stop and pull up from mid-range.','10 drives, decide FAST.','💡 Decide before the 2nd dribble.'],
+'Pressure free throws':['Shoot 2 free throws.','Make both = round done. Miss one = sprint down and back, then try again.','5 rounds.','Count makes and tries.','💡 Pretend the game is on the line.'],
+'Pump fake → layup':['Start at the 3-point line.','Pump fake (ball up, eyes on the rim, don\'t jump).','1 big dribble, layup.','10 with the right hand, 10 with the left.','💡 Sell the fake, then explode.'],
+'🔗 Superset: game chain':['3 threes from any spots.','Sprint down and back.','2 layups (one each side).','2 free throws.','That is 1 round — 2 rounds with no break inside a round.','💡 Keep moving between the parts.'],
+'Right-hand dribble moves':['RIGHT hand only, knees bent, eyes up.','30 seconds each: pound dribble → side-to-side → front-back → crossover to yourself → in-and-out.','5 moves = 5 rounds of 30 seconds.','💡 Feels bad? Good — that\'s how the weak hand gets better.'],
+'Right-hand layups':['RIGHT hand only.','5 kinds, 5 each: normal, reverse, floater, power (2 feet), high.','Both sides of the rim.','💡 Slow is fine — right hand every time.'],
+'Hook shots':['Stand close to the rim, side to the basket (shoulder points at the rim).','Step, lift the ball with one arm straight up and over your head, flick it with the wrist.','Other arm protects (bent, not pushing).','10 with the right hand, 10 with the left.','💡 Soft touch — use the backboard if you are on the side.'],
+'Right-hand floaters':['Drive to the lane.','About 2–3 metres from the rim, jump off and push the ball HIGH and soft with the RIGHT hand.','10 floaters, count makes.','💡 Let it go early, high arc.'],
+'Right-hand finishing — pick one':['Option A: 1-on-1 vs. a friend — you can only score with the right hand.','Option B (alone): slide across the lane and back 3 times → then 5 right-hand layups. 3 rounds.','Count makes.','💡 Right hand only — no cheating!'],
+'Basics: jump stops + pivots':['Dribble 3 times, then jump stop: both feet land at the same time, balanced.','Ball protected at your hip.','Front pivot (turn forward) and reverse pivot (turn backward) on the left foot, then on the right foot.','Slow and perfect, 10 times.','💡 Land soft on both feet — no extra step.'],
+'Right-hand form shots':['Stand 1 metre from the rim.','RIGHT hand only: elbow in, push up, high follow-through.','After 5 makes take 1 step back.','💡 Same form every shot.'],
+'Defense: stance + slides':['Stance: feet wider than shoulders, knees bent, back straight, hands active.','Weight on the front of your feet.','Slide sideline to sideline for 30 seconds — never click your heels.','💡 Stay low — don\'t pop up.'],
+'Defense: closeouts':['Start under the rim.','Sprint to a spot on the 3-point line.','The last 3 steps: short, fast "chop" steps, one hand high (to block the shot).','Then slide 2 steps to cut off the drive.','10 times, different spots.','💡 Arrive under control — don\'t fly past the shooter.'],
+'Defense: zig-zag slides':['Start on the baseline at the sideline.','Slide diagonally to the middle, drop step (turn your hips), slide to the sideline.','Zig-zag all the way up the court and back.','💡 Hips turn first, feet follow.'],
+'Body circuit':['Split squats: 10 each leg.','Push-ups: 12.','Side plank: 30 seconds each side.','One-leg balance: 30 seconds each leg.','💡 Good form > fast.'],
+'3-minute layups':['Start a 3-minute timer.','Layups non-stop, switch sides every time.','Count the makes.','💡 Beat your record!'],
+'Around the world':['7 spots around the key from corner to corner.','Make the shot to move to the next spot.','Go there and back — once with the left hand leading the dribble, once with the right.','💡 Fast feet between spots.'],
+'"33" free-throw game':['Shoot free throws.','Make = +1, swish = +2, miss = −1.','Play until you reach 33 points.','Count how many shots it took.','💡 Fewer shots = better.'],
+'1-on-1 or HORSE':['With a friend: 1-on-1, max 3 dribbles per move.','OR HORSE: every shot with your weak (right) hand.','💡 Try your new moves for real.'],
+'Free shooting':['Shoot whatever you want.','Game shots, at game speed.','💡 Count makes if you want a record.'],
+'Knockout / 21 — or 5-minute threes':['With friends: play Knockout or 21.','Alone: 5 minutes of threes, count makes.','💡 Beat your record.'],
+'Before: weak-hand layups':['Before you play: 10 right-hand layups from the right side.','Then 10 right-hand layups from the left side.','Count makes.'],
+'Just play! 🤝':['No plan — just play: 1-on-1, 2-on-2, 21, HORSE.','Try the new moves in a real game.','💡 Have fun!'],
+'After: 10 free throws tired':['Right after you play, while you are tired.','10 free throws with your normal routine.','Count makes.'],
+'Warm-up':['Easy dribbling with both hands.','Form shots close to the rim.','A few layups each side.','💡 Keep it light — you just trained.'],
+'🎨 Create your own combo':['Pick 2–3 moves you know (for example: hesi → step-back → scoop).','Do it slowly 2–3 times to learn the steps.','Then 5 times each side at game speed.','Give it a name and save it below.'],
+'Mix · 🦶 jump stops + one-foot landings':['Sprint 3 steps.','Jump stop on 2 feet, hold 2 seconds.','Next one: land on ONE foot, hold 2 seconds.','💡 Knees bent on every landing.'],
+'Mix · 🧱 pocket pass off the move':['Do the move (crossover, hesi…).','Then a low, quick pocket pass to a target on the wall.','💡 Pass low, under the defender\'s hands.'],
+'Cool down':['Easy stretching: calves, hips, hamstrings.','Hold each stretch 20–30 seconds.','Slow breathing.'],
+'👑 Final Boss':['No rest between parts.','🧊 Ice Veins: 4 sets.','😤 Down 3: 5 tries.','🏁 Last Shot: 5 tries.','Win all 3 parts (3+ in each) to beat the Final Boss.']};
+(()=>{Object.entries(HHOW2).forEach(([n,L])=>{const st=L.filter(x=>!x.startsWith('💡')),tip=L.find(x=>x.startsWith('💡'));const o=HHOW[n];
+  if(!o){HHOW[n]=[tip?[...st,tip]:st,[]];return;}
+  if(st.length>o[0].length||['Footwork: triple threat','1-dribble pull-up','Shot clock'].includes(n))o[0]=st.slice();
+  if(tip&&!o[0].some(x=>x.startsWith('💡')))o[0].push(tip);});})();
+
+/* ================= v93: 20 Clutch Bosses (random + twists), shot clock rule, real calendar weeks, 3rd day + 4th/5th trainings ================= */
+/* ---- 8 new bosses → 20 ---- */
+Object.assign(CBB,{
+ mid:{e:'🎯',n:'Mid-Range Master',ty:'timer',g:'shoot',min:5,secs:240,def:9,nw:1,txt:'Mid-range only (inside the 3-point line, outside the paint). 5 spots, shoot, rebound, next spot. Count the makes.',u:'makes'},
+ ft:{e:'🧘',n:'Free Throw Pressure',ty:'sets',g:'press',min:6,nw:1,per:2,txt:'10 trips to the line: 5 jumping jacks, then 2 free throws. Tap how many you made each trip.',sets:()=>10,tg:L=>T10([10,11,12,13,14,15,16,17,18,19],L),u:'makes / 20'},
+ float:{e:'🪶',n:'Floater Fight',ty:'timer',g:'skill',min:4,secs:180,def:7,nw:1,txt:'Drive into the lane and float it — soft and high — from both sides. A layup does not count.',u:'makes'},
+ pullup:{e:'🚀',n:'Pull-up Duel',ty:'sets',g:'shoot',min:5,nw:1,txt:'8 tries: start at the 3-point line, 1 hard dribble, stop and pull up from mid-range. Switch sides every try.',sets:()=>8,tg:L=>T10([3,3,4,4,5,5,6,6,7,8],L),u:'makes / 8',tries:1},
+ corner:{e:'📐',n:'Corner Kill',ty:'sets',g:'shoot',min:5,nw:1,txt:'8 corner threes. After every shot sprint to the other corner. Only makes count.',sets:()=>8,tg:L=>T10([2,3,3,4,4,5,5,6,6,7],L),u:'threes / 8',tries:1},
+ euro:{e:'🐍',n:'Euro Step Boss',ty:'sets',g:'skill',min:5,nw:1,txt:'10 euro steps at game speed from the wing: long step one way, long step the other way, finish. Mix inside-out and outside-in.',sets:()=>10,tg:L=>T10([5,5,6,6,7,7,8,8,9,10],L),u:'makes / 10',tries:1},
+ sprint:{e:'🏃',n:'Suicide Shooter',ty:'sets',g:'tired',min:7,nw:1,per:2,txt:'6 sets: suicide run (free-throw line, half court, far free-throw line, far baseline — back to the start each time), then 2 mid-range shots. Tap the makes each set.',sets:()=>6,tg:L=>T10([5,6,6,7,7,8,8,9,10,11],L),u:'makes / 12'},
+ around:{e:'🌍',n:'Around the World',ty:'timer',g:'shoot',min:6,secs:300,def:9,nw:1,txt:'7 spots from corner to corner around the key. Make it to move on, then back again. Count all makes.',u:'makes'}});
+const CBTW={ice:['Sprint down-and-back TWICE before each set','10 jumping jacks + the sprint before each set','10-second wall-sit before each set'],
+ tired:['10 push-ups instead of squat jumps','All shots from the left elbow','Every shot from a new spot'],
+ last:['Start from the right wing, not the top','Use a move you did NOT use last time','Max 2 dribbles before the shot'],
+ down3:['Kick out to the left corner every time','Pump fake before every three','Crossover before the drive'],
+ andone:['Right hand on every finish','Euro step on every drive','5 push-ups before each free throw'],
+ sudden:['Go around from right to left','Mid-range spots instead of threes','5 push-ups after every miss'],
+ come:['Threes only count from the corners','Every shot from a new spot','3 push-ups after every miss'],
+ buzz:['Count down from "5" instead of "3"','Every shot is a 1-dribble pull-up','Left-side spots only'],
+ lay:['Right hand only on both sides','Reverse layups on the left side','Start every layup from the 3-point line'],
+ three:['Corners and wings only','Pump fake before every shot','Sprint to half court between shots'],
+ right:['Floaters and hooks only — no layups','Dribble left, finish right every time','After every 5 makes: sprint baseline to baseline'],
+ react:['Calls come faster — go right away!','Start every rep from the corner','2 hard dribbles before each call'],
+ mid:['Elbows and free-throw line only','Every shot off 1 dribble','Baseline spots only'],
+ ft:['5 push-ups instead of jumping jacks','Sprint to half court before each trip','Say "3-2-1" out loud before every shot'],
+ float:['Right hand only','Jump stop on 2 feet, then float','Hesitation before every floater'],
+ pullup:['Go left every time','Go right every time','Crossover before the pull-up'],
+ corner:['Catch off a wall pass every time','1 pump fake + 1 dribble along the baseline','Left corner first, 4 in a row, then the right'],
+ euro:['Finish with the right hand only','Start each one from half court at full speed','Alternate: inside-out, outside-in'],
+ sprint:['Shots from the 3-point line','Shots from the free-throw line','Shots off 1 dribble'],
+ around:['Go from left to right','Start in the right corner, mid-range spots','Make 2 in a row to move on']};
+function cbTwist(sid,id){const L=CBTW[id];if(!L)return '';let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;const C=cbS();C.tw=C.tw||{};const k=sid+':'+id;
+  if(C.tw[k]!=null)return L[C.tw[k]%L.length];const i=Math.floor(cbRand((sid*7919+h)>>>0)()*L.length);return L[i];}
+function cbTwistLock(sid,id){const L=CBTW[id];if(!L)return;const C=cbS();C.tw=C.tw||{};const k=sid+':'+id;if(C.tw[k]==null)C.tw[k]=L.indexOf(cbTwist(sid,id));}
+CBRK[1][0]=33;CBRK[2][0]=50;CBRK[3][0]=67;CBRK[4][0]=92;
+(()=>{const b=BADGES.find(x=>x[0]==='cbleg');if(b){b[3]='Reach the Legend rank (92 boss levels)';b[4]=a=>a.cbLv>=92;}})();
+const _cbBigN=cbBig;cbBig=function(id){const B=CBB[id];if(B&&B.nw)return B.ty==='timer'?[String(B.secs/60),'minutes']:[String(B.sets(cbSt(id).lv)),B.per?'sets':'tries'];return _cbBigN(id);};
+/* random picks: no boss from your last boss session, a mix of types, ⚔️ revenge first */
+cbPick=function(s){const C=cbS();if(C.plan[s.id])return C.plan[s.id];const ids=Object.keys(CBB),rnd=cbRand(s.id*104729+17),out=[];
+  const prev=Object.entries(C.plan).filter(([k])=>+k!==s.id&&HOOP.S[+k]&&HOOP.S[+k].date<s.date).sort((a,b)=>HOOP.S[+b[0]].date-HOOP.S[+a[0]].date)[0];const avoid=new Set(prev?prev[1]:[]);
+  const rev=ids.map(k=>[k,cbLast(k)]).filter(([k,h])=>h&&!h.win).sort((a,b)=>a[1].d<b[1].d?1:-1)[0];if(rev)out.push(rev[0]);
+  const pool=ids.filter(k=>!out.includes(k)&&!avoid.has(k));for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  pool.forEach(k=>{if(out.length<6)out.push(k);});ids.forEach(k=>{if(out.length<6&&!out.includes(k))out.push(k);});
+  const ty=new Set(out.slice(0,5).map(k=>CBB[k].ty));if(ty.size<2){const sw=ids.find(k=>!out.includes(k)&&CBB[k].ty!==CBB[out[4]].ty);if(sw)out[4]=sw;}
+  const t=new Date();t.setHours(23,59,59);if(s.date<=t){C.plan[s.id]=out;out.forEach(k=>cbTwistLock(s.id,k));}return out;};
+const _cbHeadN=cbHead;cbHead=function(id,step){let h=_cbHeadN(id,step);if(id!=='final'&&W&&W.s){const t=cbTwist(W.s.id,id);if(t){cbTwistLock(W.s.id,id);h=h.replace('</p>',`</p><div class="cbtw">🔀 Today's twist: <b>${esc(t)}</b></div>`);}}return h;};
+const _sheetTopN=HOOP.sheetTop;HOOP.sheetTop=function(s){let h=_sheetTopN.call(this,s);if(!cbOn(s))return h;cbPick(s).forEach(k=>{const B=CBB[k],t=cbTwist(s.id,k);if(t)h=h.replace(`<b>${B.n}</b><small>`,`<b>${B.n}</b><small class="cbtws">🔀 ${esc(t)}</small><small>`);});return h;};
+const _cbSheetN=cbSheet;cbSheet=function(){_cbSheetN();const h=[...$('sheet').querySelectorAll('h4')].find(x=>/^All \d+ bosses/.test(x.textContent));if(h)h.textContent=`All ${Object.keys(CBB).length} bosses`;};
+/* fix "~-3 min" on Clutch Boss days: count the bosses' own minutes */
+const _hMinN=hMin;hMin=function(s){try{if(window.CBREADY&&cbOn(s)&&!s.tday)return Math.round(hDrills(s).reduce((a,d)=>a+(+d.min||0),0));}catch(e){}return _hMinN(s);};
+
+/* ---- shot clock: 5 shots in 24 s, +7 push-ups for each shot not taken ---- */
+Object.assign(H4.clock,{txt:'24 seconds on each of 5 spots. You MUST take at least 5 shots in the 24 seconds: shoot, rebound, shoot again. After each round: 5 push-ups for every miss + 7 push-ups for every shot you didn\'t take.',goal:''});
+const _renderDrillCLK=renderDrill;renderDrill=function(step,body,foot){_renderDrillCLK(step,body,foot);if(!step.d||step.d!==H4.clock)return;
+  body.insertAdjacentHTML('beforeend','<div class="cbpush" id="clkP"></div>');
+  const upd=()=>{const v=(W.sh||{})[step.di]||{};let m=0,a=0;Object.values(v).forEach(x=>{const mm=parseInt(x.m,10),aa=parseInt(x.a,10);if(!isNaN(aa))a+=aa;if(!isNaN(mm))m+=mm;});
+    const miss=Math.max(0,a-m),nt=Math.max(0,25-a),el=$('clkP');if(el)el.innerHTML=`💪 Push-ups: <b>${miss*5+nt*7}</b><small> = ${miss} misses × 5 + ${nt} shots not taken × 7 (need 25 shots: 5 spots × 5)</small>`;};
+  upd();body.addEventListener('click',()=>setTimeout(upd,0));body.addEventListener('input',()=>setTimeout(upd,0));};
+
+/* ---- 4th + 5th trainings a week (slots m0/m1), per-week day for the 3rd ---- */
+const MXID=8000;window.HMX=[];
+const mxDow=(w,j)=>{const o=(ST.hoop.mxDay||{})[w];if(o&&o[j]!=null)return o[j];const v=hDaysFor(w);return v['m'+j]!=null?v['m'+j]:[3,0][j];};
+function hMxBuild(){const S=ST.hoop,st0=new Date(START[0],START[1],START[2]),ov=S.dateOv||{},rem=S.removed||{};const out=[];
+  for(let w=0;w<HWEEKS;w++)for(let j=0;j<2;j++){const id=MXID+w*2+j;let s=HOOP_S[id];if(!s)s=HOOP_S[id]={id,hw:w,slot:'m'+j,kind:'main',type:'found',phase:'hfound',test:false,final:false,ex:[]};
+    const d=new Date(HSTART);d.setDate(HSTART.getDate()+w*7+mxDow(w,j));s.baseDate=d;s.date=ov[id]?new Date(ov[id]+'T00:00:00'):d;s.bweek=w+2;s.del=!!rem[id];
+    const k=Math.round((s.date-st0)/864e5);s.week=Math.floor(k/7)+1;s.day=k+1;out.push(s);}
+  /* 3rd training: a day for this week only */
+  Object.entries(S.xDay||{}).forEach(([w,dw])=>{const x=HOOP_S[+w*3+2];if(!x||ov[x.id])return;const d=new Date(HSTART);d.setDate(HSTART.getDate()+(+w)*7+dw);x.baseDate=d;x.date=d;});
+  window.HMX=out;}
+function hMxOff(){const S=ST.hoop,on=S.mxOn||{};window.HMX.forEach(s=>{const j=+s.slot[1],o=on[s.hw];const want=o&&o[j]!=null?o[j]:hPerWk(s.hw)>=4+j;s.off=!want||s.date<HFIRST||s.date>PEND;});}
+function hFixWeeks(){const st0=new Date(START[0],START[1],START[2]);HOOP.S.forEach(s=>{if(!s||!s.date)return;const k=Math.round((s.date-st0)/864e5);s.week=Math.floor(k/7)+1;s.day=k+1;});}
+const _hoopTypesMX=hoopTypes;hoopTypes=function(){hMxBuild();_hoopTypesMX();hFixWeeks();};
+const _refreshMX=refresh;refresh=function(){_refreshMX();hFixWeeks();};
+const ORD=['3rd','4th','5th'];
+function hWeekBox(hw){const x=HOOP_S[hw*3+2];if(!x||x.date<HFIRST)return '';const S=ST.hoop,f3=(S.force3||{})[hw],t=new Date();t.setHours(0,0,0,0);
+  const ws=new Date(HSTART);ws.setDate(HSTART.getDate()+hw*7);const we=new Date(ws);we.setDate(ws.getDate()+6);if(we<t)return '';
+  const slots=[x,HOOP_S[MXID+hw*2],HOOP_S[MXID+hw*2+1]].filter(Boolean),busy=new Set(HOOP.A.filter(s=>s.hw===hw&&s.slot!=='x'&&!/^m\d$/.test(s.slot)).map(s=>s.date.getDay()));
+  const chips=(s,i)=>{const cur=s.date.getDay(),done=didIt(S,s.id);if(done)return `<span class="muted">· ${DOW[cur]} ✓</span>`;
+    return `<div class="hxd">${[0,1,2,3,4,5,6].map(d=>{const dt=new Date(ws);dt.setDate(ws.getDate()+d);const past=dt<t;return `<button class="chip ${cur===d?'on':''} ${busy.has(d)?'bz':''}" ${past?'disabled':''} data-hxday="${hw}:${i}:${d}">${dt.toLocaleDateString(LOC,{weekday:'narrow'})}</button>`;}).join('')}</div>`;};
+  let h='',prevOn=true;slots.forEach((s,i)=>{if(!prevOn)return;const on=!s.off&&!s.del;
+    if(on)h+=`<div class="hxrow on"><span class="hxl">${['3️⃣','4️⃣','5️⃣'][i]} ${ORD[i]} training${i===0&&!f3?' <small class="muted">(you missed one last week)</small>':''}</span>${chips(s,i)}${didIt(S,s.id)?'':`<button class="chip hxx" data-hxoff="${hw}:${i}">✕</button>`}</div>`;
+    else{h+=`<button class="offbtn hxadd" data-hxon="${hw}:${i}">➕ Add a ${ORD[i]} training this week</button>`;}
+    prevOn=on;});
+  return `<div class="hxbox">${h}</div>`;}
+HOOP.offBtn=w=>{const hw=w-2;const spx=HOOP.A.filter(z=>z.special&&z.hw===hw);return (spx.length?`<div class="tdnote">🏁 ${spx.map(z=>BTESTS[z.htest].name).join(' + ')} this week — a special extra day, not one of your trainings</div>`:'')+hWeekBox(hw);};
+document.addEventListener('click',e=>{const t=e.target;let b;const S=ST.hoop;
+  if(b=t.closest('[data-hxon],[data-hxoff]')){e.stopImmediatePropagation();const on=!!b.dataset.hxon,[hw,i]=(b.dataset.hxon||b.dataset.hxoff).split(':').map(Number);
+    if(i===0){S.force3=S.force3||{};S.force3[hw]=on;}else{S.mxOn=S.mxOn||{};const o=S.mxOn[hw]=S.mxOn[hw]||[null,null];o[i-1]=on;if(!on&&i===1)o[1]=false;}
+    if(!on&&i===0){S.mxOn=S.mxOn||{};S.mxOn[hw]=[false,false];}
+    refresh();save();renderAll();toast(on?`➕ ${ORD[i]} training added`:`${ORD[i]} training removed`);return;}
+  if(b=t.closest('[data-hxday]')){e.stopImmediatePropagation();const[hw,i,d]=b.dataset.hxday.split(':').map(Number);
+    if(i===0){S.xDay=S.xDay||{};S.xDay[hw]=d;const x=HOOP_S[hw*3+2];if(S.dateOv)delete S.dateOv[x.id];}
+    else{S.mxDay=S.mxDay||{};const o=S.mxDay[hw]=S.mxDay[hw]||[null,null];o[i-1]=d;if(S.dateOv)delete S.dateOv[MXID+hw*2+i-1];}
+    refresh();save();renderAll();toast(`📆 ${ORD[i]} training → ${DOW[d]}`);return;}},true);
+/* "Trainings a week" now goes up to 5; your own days for the 4th + 5th */
+const _hoopDaysCardMX=hoopDaysCard;hoopDaysCard=function(){let h=_hoopDaysCardMX();const n=hPerWk(hCurW()),v=hDaysFor(hCurW()),dn=d=>DOW[d].slice(0,3);
+  h=h.replace(/<button class="chip ([^"]*)" data-hpw="3">3<\/button>/,`$&${[4,5].map(k=>`<button class="chip ${n===k?'on':''}" data-hpw="${k}">${k}</button>`).join('')}`);
+  const row=(k,l,cur)=>`<div class="hdrow"><span>${l}</span><div class="chips">${[0,1,2,3,4,5,6].map(d=>`<button class="chip ${cur===d?'on':''}" data-hmday="${k}:${d}">${dn(d)}</button>`).join('')}</div></div>`;
+  if(n>=4){const i=h.indexOf('<div class="hdrow"><span>Trainings a week');if(i>0)h=h.slice(0,i)+row('m0','4th day',mxDow(hCurW(),0))+(n>=5?row('m1','5th day',mxDow(hCurW(),1)):'')+h.slice(i);}
+  return h.replace('3rd day — only the week after you miss one','3rd day');};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hmday]');if(!b)return;e.stopImmediatePropagation();const[k,d]=b.dataset.hmday.split(':'),S=ST.hoop,w=hCurW();
+  S.days=S.days||[];const v={...hDaysFor(w),[k]:+d};S.days=S.days.filter(x=>x.from<w);S.days.push({from:w,v});if(S.mxDay)Object.keys(S.mxDay).forEach(x=>{if(+x>=w)S.mxDay[x][k==='m0'?0:1]=null;});
+  refresh();save();renderAll();toast(`📆 ${k==='m0'?'4th':'5th'} day → ${DOW[+d]}`);},true);
+(()=>{const RB=HOOP.rowBody,ST3=HOOP.sheetTop;HOOP.rowBody=function(s,S){const r=RB.call(this,s,S);if(/^m\d$/.test(s.slot))r.mid=r.mid.replace(/~(\d+) min/,`~$1 min · ${s.slot==='m0'?'4th':'5th'} this week`);return r;};
+  HOOP.sheetTop=function(s){let h=ST3.call(this,s);if(/^m\d$/.test(s.slot))h=h.replace(/~(\d+) min/,`~$1 min · ${s.slot==='m0'?'4th':'5th'} training this week`);return h;};})();
+/* how-to box on plain hoops steps too (triple threat etc.) */
+const _renderWHow=renderW;renderW=function(){_renderWHow();try{const st=W&&W.steps[W.i];if(!st||st.type!=='task'||W.plan.key!=='hoop')return;const b=$('woBody');if(!b||b.querySelector('.hhowbox'))return;const h=hHowHtml(st.title||'');if(!h)return;
+  const p=b.querySelector('p');p&&p.insertAdjacentHTML('afterend',`<details class="hhowbox" open><summary>📖 How to do it</summary>${h}</details>`);}catch(e){}};
+try{refresh();}catch(e){console.warn('mx',e);}
+
+window.hMxOff=hMxOff;
+/* ---- v94: Plan with Claude can also change times and add a basketball training ---- */
+const okT=x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x||'');
+function clFind2(P,iso){const L=P.A.filter(s=>!s.del&&!s.off&&isoD(s.date)===iso);return L.find(s=>!s.special&&!s.sx&&!s.tday)||L[0];}
+const _clCheckV=clCheck;clCheck=function(c){const okD=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||''),P=PLANS[c.plan];
+  if(c.do==='time'){if(!P)return 'Unknown plan';if(!okD(c.date))return 'Bad date';if(!okT(c.time))return 'Bad time';
+    if(!clFind2(P,c.date)&&!(c.plan==='hoop'&&(CL.ch||[]).some(x=>x.do==='hoopx'&&x.date===c.date)))return `No ${P.name} on ${c.date}`;return '';}
+  if(c.do==='hoopx'){if(!okD(c.date))return 'Bad date';const d=dOf(c.date),hw=Math.floor((d-HSTART)/(7*864e5));if(hw<0||hw>=HWEEKS)return 'Date out of the plan';if(c.time&&!okT(c.time))return 'Bad time';return '';}
+  if(c.do==='move'&&c.time&&!okT(c.time))return 'Bad time';
+  return _clCheckV(c);};
+const _clLabelV=clLabel;clLabel=function(c){const d=x=>{try{return short(dOf(x));}catch(e){return x;}};
+  if(c.do==='time')return `🕒 ${CPL[c.plan]||c.plan} · ${d(c.date)} → ${c.time}`;
+  if(c.do==='hoopx')return `➕ ⛹️ Hoops training on ${d(c.date)}${c.time?' · '+c.time:''}`;
+  return _clLabelV(c)+(c.do==='move'&&c.time?` · ${c.time}`:'');};
+const _clApplyV=clApply;clApply=function(){const L=CL.ch||[],on=CL.on||{};let n=0;
+  // 1 · extra hoops trainings first, so the times below can find them
+  L.forEach((c,i)=>{if(c.do!=='hoopx'||!on[i]||clCheck(c))return;const S=ST.hoop,d=dOf(c.date),hw=Math.floor((d-HSTART)/(7*864e5));
+    if(HOOP.A.some(z=>!z.special&&!z.sx&&!z.tday&&isoD(z.date)===c.date)){on[i]=false;return;}S.force3=S.force3||{};S.xDay=S.xDay||{};const x=HOOP_S[hw*3+2];if(x.off||S.force3[hw]===false){S.force3[hw]=true;S.xDay[hw]=d.getDay();if(S.dateOv)delete S.dateOv[x.id];}
+    else{const m=[MXID+hw*2,MXID+hw*2+1].find(id=>{const s=HOOP_S[id];return s&&(s.off||s.del);});if(m!=null){const j=m-MXID-hw*2;S.mxOn=S.mxOn||{};const o=S.mxOn[hw]=S.mxOn[hw]||[null,null];o[j]=true;S.mxDay=S.mxDay||{};(S.mxDay[hw]=S.mxDay[hw]||[null,null])[j]=d.getDay();}}
+    on[i]=false;n++;});
+  if(n)refresh();
+  // 2 · remember which sessions get a new time with their move
+  const mv=[];L.forEach((c,i)=>{if(c.do==='move'&&c.time&&on[i]&&!clCheck(c)){const s=clFind(PLANS[c.plan],c.from);if(s)mv.push([c.plan,s.id,c.time]);}});
+  const tm=[];L.forEach((c,i)=>{if(c.do==='time'&&on[i]){tm.push(c);on[i]=false;}});
+  const cnt=L.filter((c,i)=>on[i]&&!clCheck(c)).length,any=cnt>0;
+  if(any)_clApplyV();else{save();closeSheet();}
+  mv.forEach(([p,id,t])=>{ST[p].times[id]=t;n++;});
+  tm.forEach(c=>{const s=clFind2(PLANS[c.plan],c.date);if(s){ST[c.plan].times[s.id]=c.time;n++;}});
+  save();renderAll();const tot=n+cnt;toast(`🤖 Done — ${tot} changes`);CL.ch=null;CL.txt='';};
+const _clPromptV=clPrompt;clPrompt=function(){return _clPromptV().replace(' {"do":"light","plan":"pull","date":"YYYY-MM-DD"},',' {"do":"light","plan":"pull","date":"YYYY-MM-DD"},\n {"do":"time","plan":"pull","date":"YYYY-MM-DD","time":"10:00"},\n {"do":"hoopx","date":"YYYY-MM-DD","time":"10:00"},')
+  .replace('"activity" = something','"move" can also have "time":"HH:MM". "time" = same day, new time. "hoopx" = add an extra basketball training that week on that day (3rd, then 4th, 5th).\n"activity" = something');};
+
 /* ================= HEBREW (עברית) ================= */
 // Exact texts
 const HE={
@@ -7845,6 +8065,15 @@ const _handStatsEU=handStats;handStats=function(keep){const o=_handStatsEU(keep)
   [/^Next · Exercise (\d+)\/(\d+)$/,'הבא · תרגיל $1/$2','التالي · تمرين $1/$2'],[/^Exercise (\d+)\/(\d+)$/,'תרגיל $1/$2','تمرين $1/$2'],[/^Set (\d+) of (\d+)$/,'סט $1 מתוך $2','مجموعة $1 من $2'],
   [/^Most reps in one workout: (\d+)$/,'הכי הרבה חזרות באימון אחד: $1','أكثر تكرارات في تمرين واحد: $1'],[/^New best test: ([\d.]+)$/,'שיא חדש במבחן: $1','أفضل نتيجة اختبار جديدة: $1'],[/^Longest streak: (\d+) in a row$/,'הרצף הכי ארוך: $1 ברצף','أطول سلسلة: $1 متتالية']
  ].forEach(([rx,he,ar])=>{HE_RX.unshift([rx,he]);AR_RX.unshift([rx,ar]);});})();
+
+(()=>{const X=[['Mid-Range Master','מאסטר חצי מרחק','سيد المسافة المتوسطة'],['Free Throw Pressure','זריקות עונשין בלחץ','رميات حرة تحت الضغط'],['Floater Fight','קרב פלואטרים','معركة الفلوتر'],['Pull-up Duel','דו־קרב פול־אפ','مبارزة السحب'],['Corner Kill','שליטה בפינה','قنص الزاوية'],['Euro Step Boss','בוס יורו סטפ','زعيم اليورو ستيب'],['Suicide Shooter','קלע הספרינטים','رامي السباقات'],['Around the World','מסביב לעולם','حول العالم'],
+ ['(you missed one last week)','(פספסת אימון בשבוע שעבר)','(فاتك تمرين الأسبوع الماضي)'],['4th day','יום רביעי באימונים','اليوم الرابع'],['5th day','יום חמישי באימונים','اليوم الخامس'],['3rd day','יום שלישי באימונים','اليوم الثالث'],['📋 How to do it','📋 איך עושים את זה','📋 كيف تقوم بذلك']];
+ X.forEach(([e,h,a])=>{HE[e]=h;AR[e]=a;});
+ [[/^➕ Add a (3rd|4th|5th) training this week$/,{'3rd':'➕ להוסיף אימון שלישי השבוע','4th':'➕ להוסיף אימון רביעי השבוע','5th':'➕ להוסיף אימון חמישי השבוע'},{'3rd':'➕ أضف تمرينًا ثالثًا هذا الأسبوع','4th':'➕ أضف تمرينًا رابعًا هذا الأسبوع','5th':'➕ أضف تمرينًا خامسًا هذا الأسبوع'}],
+  [/^(\S+) (3rd|4th|5th) training\s*$/,{'3rd':'$1 אימון שלישי','4th':'$1 אימון רביעי','5th':'$1 אימון חמישי'},{'3rd':'$1 التمرين الثالث','4th':'$1 التمرين الرابع','5th':'$1 التمرين الخامس'}]].forEach(([rx,he,ar])=>{
+   HE_RX.unshift([rx,(m,...g)=>he[g[g.length-1]]?he[g[g.length-1]].replace('$1',g[0]):m]);AR_RX.unshift([rx,(m,...g)=>ar[g[g.length-1]]?ar[g[g.length-1]].replace('$1',g[0]):m]);});
+ [[/^🔀 Today's twist:$/,'🔀 הטוויסט של היום:','🔀 لمسة اليوم:'],[/^= (\d+) misses × 5 \+ (\d+) shots not taken × 7 \(need 25 shots: 5 spots × 5\)$/,'= $1 החטאות × 5 + $2 זריקות שלא נזרקו × 7 (צריך 25 זריקות: 5 נקודות × 5)','= $1 أخطاء × 5 + $2 رميات لم تُرمَ × 7 (تحتاج 25 رمية: 5 نقاط × 5)'],
+  [/^💪 Push-ups:$/,'💪 שכיבות סמיכה:','💪 تمارين الضغط:'],[/^All (\d+) bosses$/,'כל $1 הבוסים','كل الزعماء الـ$1']].forEach(([rx,he,ar])=>{HE_RX.unshift([rx,he]);AR_RX.unshift([rx,ar]);});})();
 
 if(LANG!=='en'){trNode(document.body);document.addEventListener('DOMContentLoaded',()=>trNode(document.body));}
 
