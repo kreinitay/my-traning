@@ -1,0 +1,8 @@
+{
+  // Train & Play: the app files + a small server for accounts (see worker.js)
+  "name": "my-traning",
+  "main": "worker.js",
+  "compatibility_date": "2025-11-01",
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [ { "binding": "DB", "database_name": "traning-db" } ]
+}

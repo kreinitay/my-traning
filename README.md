@@ -42,3 +42,16 @@ After that, log in with the same account on every device.
 
 ## Moving your progress without an account
 Progress tab → **Copy backup**, then on the other device → **Restore** and paste.
+
+## v100: accounts + cloud (optional)
+Upload `worker.js`, `wrangler.jsonc` (and `.assetsignore`) next to the other files. Cloudflare then makes a free D1 database (`traning-db`) and the app shows the account screen. Without these 3 files the app works exactly like before (data only on the device).
+
+## v100 (part 2) — the app for every friend
+- 🧾 Recovery code when you make an account ("Forgot your code?" on the login screen). Admin can make a friend 👑 admin too.
+- 🧹 With an account: the old "Account & sync" and "Who's using the app" cards are hidden.
+- ✨ New friends get a setup screen: birthday, team (practices, games, players), school page, and what they want to get better at → the app makes their plans. Nitay's app does not change.
+- 🛠 Plan maker + 🤖 Plan with Claude (copy → Claude → paste → check → add).
+- 📷 Photos are saved online too.
+- 👥 Friends: leaderboard, compare, 1-on-1 games. Each person picks what friends can see (hidden by default).
+- 🔐 My devices (log out other devices). Logins end after 6 months.
+- Server: upload the new worker.js (the database updates itself).
