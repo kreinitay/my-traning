@@ -55,3 +55,27 @@ Upload `worker.js`, `wrangler.jsonc` (and `.assetsignore`) next to the other fil
 - 👥 Friends: leaderboard, compare, 1-on-1 games. Each person picks what friends can see (hidden by default).
 - 🔐 My devices (log out other devices). Logins end after 6 months.
 - Server: upload the new worker.js (the database updates itself).
+
+## v100 (part 3)
+- ✨ New setup for friends, step by step: about you (boy/girl, age, sports, what you want), your tabs + home cards, your own school (bells, subjects, timetable with Claude), team, goals with lots of questions, and plans (⭐ with Claude, or quick).
+- 17 kinds of plans (yoga, running, swimming, martial arts, dance and more). Goals go into 🎯 Goals.
+- 🔄 Next part of a plan with Claude (it sees what you did).
+- 🏆 League tab: table, games, leaders, teams, box scores. Paste a new league file to update.
+
+## v100 (part 4)
+- ⚡ Fast start: 7 ready plans, 1 tap (also in the plan maker).
+- "Not now" → empty app + "✨ Finish setting up" card (keeps the plans you already have).
+- 💚 Life goals step, 🏆 pick your league team in setup, 👀 "Here's your app" preview before finishing.
+- 🧭 Tour after setup (length follows your plans + tabs) — again from Settings.
+- 🔗 Invite link + QR (admin). The link fills the invite code.
+- 👧 Girls get girls' Hebrew wording.
+- 🤖 Your own league with Claude (screenshots → league file).
+- 📆 Game dates follow the league + change them yourself · 🤒 "Didn't go" for team practice.
+
+## v100 (part 5)
+- 🧠 Smart week (new accounts choose it; manual in Settings for everyone) · 🥇 Records · 🎯 Season goals in League
+- Setup: emoji + color, home-from-school time, sleep, what you don't like, 💭 why for each goal
+- 👀 Parent/coach read-only link · 👕 Team space (chat + team challenge) · 📤/📋 share + copy plans
+- 🛡 Safety check · 💾 Download / 📂 restore all data · 📊 Admin dashboard
+- 🏀 Friday lab → full workout
+- Server: new tables (shares, views, msgs, plans) — made by itself.
