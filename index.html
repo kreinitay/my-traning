@@ -1055,6 +1055,9 @@ details.hhowbox[open] summary{margin-bottom:6px}
 .tmmsgs{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0;margin-bottom:6px}.tmm{display:flex;gap:8px;align-items:flex-start}.tmm>span{font-size:20px}.tmm div{background:var(--card2);border-radius:12px;padding:6px 10px;max-width:80%}.tmm small{color:var(--muted);font-size:10px}.tmm p{margin:2px 0 0;font-size:14px;white-space:pre-wrap;word-break:break-word}.tmm.me{flex-direction:row-reverse}.tmm.me div{background:color-mix(in srgb,var(--accent) 25%,var(--card2))}.tmm button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:11px}
 .sfscore{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:color-mix(in srgb,#ffb020 15%,var(--card2));margin-bottom:8px}.sfscore.ok{background:color-mix(in srgb,#3ddc84 18%,var(--card2))}.sfscore b{font-size:28px}.sfrow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.sfrow div{flex:1;display:flex;flex-direction:column}.sfrow small{color:var(--muted);font-size:12px}
 .adrow{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.adrow>span{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--ac) 30%,var(--card));flex:none}.adrow div{display:flex;flex-direction:column}.adrow small{color:var(--muted);font-size:11px}
+.kdbox{display:flex;flex-direction:column;gap:6px;margin:6px 0}.kdrow{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--card2);border-radius:12px;padding:8px 10px}.kdrow>div{display:flex;flex-direction:column;min-width:0}.kdrow small{color:var(--muted);font-size:11px;line-height:1.3}.kdrow .kdl{color:var(--accent);font-weight:700}
+.kdin{display:flex;align-items:center;gap:4px;flex:none}.kdin input{width:42px;text-align:center;font-size:17px;font-weight:800;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 0;color:var(--ink)}.kdin i{color:var(--muted);font-style:normal;font-size:12px}.kdin button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:800}
+.kdtot{font-size:13px;font-weight:700;padding:4px 2px}.tlhint{font-size:12px;color:var(--accent);margin:4px 0 6px;line-height:1.4}
 </style>
 </head>
 <body class="home">
@@ -9637,6 +9640,244 @@ const _renderSettingsV105=renderSettings;renderSettings=function(){_renderSettin
    <div class="row2" style="margin-top:8px"><button class="btn sec" data-shopen>📤 Share my plans</button><button class="btn sec" data-smopen>🧠 Smart week</button></div>
    ${ACC.user.admin?'<button class="btn main" style="width:100%;margin-top:8px" data-adopen>📊 Admin dashboard</button>':''}`;
   const ins=card.querySelector('h4');ins?ins.insertAdjacentHTML('beforebegin',h):card.insertAdjacentHTML('beforeend',h);try{trNode(card);}catch(e){}}catch(e){}};
+/* ---------- 🎬 airing shows with a break: "next new episode on" ---------- */
+wAirTick=function(){let ch=0;const now=new Date(),today=isoD(now),nm=now.getHours()*60+now.getMinutes();LF.wl.items.forEach(x=>{if(!x.airing||x.epDay==null||x.epDay===''||!wHas(x))return;
+  const last=x.seas[x.seas.length-1];let iso=x.airT?isoAdd(x.airT,1):(x.airChk||today);
+  for(let k=0;iso<=today&&k<400;iso=isoAdd(iso,1),k++){if(x.airFrom&&iso<x.airFrom)continue;if(dOf(iso).getDay()!==+x.epDay)continue;if(iso===today&&x.epTime&&hm2m(x.epTime)>nm)break;last.n=(+last.n||0)+1;x.airT=iso;ch++;const ar=(x.arcs||[]).slice(-1)[0];if(ar&&ar.to===wTot(x)-1)ar.to++;}
+  x.airChk=today;});if(ch)saveLF();return ch;};
+const _wlDrawAF=wlDraw;wlDraw=function(isNew){_wlDrawAF(isNew);try{const v=WD,w=$('sheet').querySelector('.wair');if(!v||!w||!v.airing)return;
+  w.insertAdjacentHTML('afterend',`<div class="wair"><small class="muted">📅 On a break? Next new episode on:</small><input class="wli" type="date" id="wAirFrom" value="${esc(v.airFrom||'')}" style="max-width:170px"><small class="muted">${v.airFrom&&v.airFrom>todayIso()?'No +1 until then 💤':'Empty = it airs every week now'}</small></div>`);try{trNode($('sheet'));}catch(e){}}catch(e){}};
+const _wGrabAF=wGrab;wGrab=function(){_wGrabAF();try{const i=$('wAirFrom');if(WD&&i)WD.airFrom=i.value||'';}catch(e){}};
+const _wClaudeApplyAF=wClaudeApply;wClaudeApply=function(){try{const t=($('wcIn')||{}).value||'',m=t.match(/\{[\s\S]*\}/),o=JSON.parse(m?m[0]:t);if(o&&/^\d{4}-\d{2}-\d{2}$/.test(o.nextEp||''))WD.airFrom=o.nextEp;else if(o&&o.nextEp===null)WD.airFrom='';}catch(e){}return _wClaudeApplyAF();};
+const _wClaudeSheetAF=wClaudeSheet;wClaudeSheet=function(){_wClaudeSheetAF();try{const add=`\nAlso add "nextEp": the date (YYYY-MM-DD) of the next NEW episode if the show is on a break, or null if it airs every week now.`;window.__wcP=(window.__wcP||'')+add;const ta=$('sheet').querySelector('textarea[readonly]');if(ta)ta.value+=add;}catch(e){}};
+/* ---------- 🏃 5×5 layups: track every kind of layup · clearer "what to write" on drills ---------- */
+const LAYK=[['Normal','🏃','Normal layup — 2 steps, jump off the LEFT foot, right hand up high.'],['Reverse','🔄','Go under the rim and finish on the other side, right hand.'],['Floater','🎈','Stop 1–2 steps before the rim and float it high and soft.'],['Power (2 feet)','💥','Jump stop, jump off BOTH feet, strong and high.'],['High','🖐','Reach as high as you can, finish off the square.']];
+const kindsOf=d=>d&&/^Right-hand layups$/.test(d.n)?LAYK:null;
+const kdGet=(id,fi)=>((ST.hoop.kd||{})[id+':'+fi])||[];
+function kdSet(id,fi,j,v){const S=ST.hoop;S.kd=S.kd||{};const k=id+':'+fi,A=S.kd[k]=S.kd[k]||[];A[j]=v===''||v==null||isNaN(v)?null:Math.max(0,Math.min(5,+v));return A;}
+const kdSum=A=>{const e=A.filter(x=>x!=null);return{m:e.reduce((a,b)=>a+b,0),a:e.length*5,n:e.length};};
+function kdLast(id,fi,j){const s=HOOP.S[id],ids=HOOP.A.filter(x=>x.date<s.date).map(x=>x.id).reverse();for(const i of ids){const k=Object.keys(ST.hoop.kd||{}).find(z=>z.startsWith(i+':'));if(k&&ST.hoop.kd[k][j]!=null)return ST.hoop.kd[k][j];}return null;}
+function kdRows(id,fi,attr){const A=kdGet(id,fi),t=kdSum(A);return `<div class="kdbox">${LAYK.map(([n,e,how],j)=>{const l=kdLast(id,fi,j);return `<div class="kdrow"><div><b>${e} ${n}</b><small>${how}</small>${l!=null?`<small class="kdl">last time: ${l}/5</small>`:''}</div>
+   <span class="kdin"><button data-${attr}="${id}:${fi}:${j}:-1">−</button><input type="number" inputmode="numeric" min="0" max="5" placeholder="?" value="${A[j]??''}" data-${attr}i="${id}:${fi}:${j}"><i>/5</i><button data-${attr}="${id}:${fi}:${j}:1">+</button></span></div>`;}).join('')}
+  <div class="kdtot">${t.n?`📊 ${t.m}/${t.a} · ${Math.round(t.m/t.a*100)}%${t.n<5?` · ${5-t.n} kind${5-t.n>1?'s':''} left`:''}`:'✍️ After each kind, write how many went in (out of 5).'}</div></div>`;}
+/* training log */
+const TLHINT={drib:'✍️ After each 30-second round: how many moves you did, and how many times the ball got away from you (0 = perfect).',pass:'✍️ Count the good passes and the bad ones (bad = missed the target or the ball flew away).',def:'✍️ Write how many lengths/reps you did, and 1–5 how low & fast you stayed.',run:'✍️ Write your time in seconds and how many rounds.',foot:'✍️ Count clean reps and the times you travelled or made a mistake.',reb:'✍️ Count rebounds you grabbed and the ones you missed.',gen:'✍️ Write how many you did.'};
+const _tlHoopDrillKD=tlHoopDrill;tlHoopDrill=function(s,d,fi){let h=_tlHoopDrillKD(s,d,fi);try{
+  if(kindsOf(d)){h=h.replace(/<div class="tlrow"><span>🏃 Layups &amp; finishes<\/span><span class="tlpair">[\s\S]*?<\/span><\/div>/,kdRows(s.id,fi,'tlkd'));h=h.replace(/<div class="tlrow"><span>🏃 Layups & finishes<\/span><span class="tlpair">[\s\S]*?<\/span><\/div>/,kdRows(s.id,fi,'tlkd'));}
+  else if(hMode(d)==='pct')h=h.replace(/(<div class="tlrow"><span>[^<]*(?:Close shots|Layups|Mid-range|3-pointers|Free throws))/,'<div class="tlhint">✍️ Write how many went in, and how many you shot (like 14 / 20).</div>$1');
+  else if(hMode(d)==='done'){const k=tlKind(d);if(TLHINT[k]&&k!=='warm')h=h.replace(/(<div class="tlrow tlcnt">)/,`<div class="tlhint">${TLHINT[k]}</div>$1`);}
+  h=h.replace(/<small>Moves done<\/small>/g,'<small>Moves</small>').replace(/<small>Ball got away<\/small>/g,'<small>Lost the ball</small>');}catch(e){console.warn('kd',e);}return h;};
+function kdApplyTL(id,fi){const A=kdGet(id,fi),t=kdSum(A),o=hShot(id,fi);o.c=o.c||{};if(t.n)o.c.lay={m:t.m,a:t.a};else delete o.c.lay;o.done=t.n>0||o.done;save();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tlkd]');if(!b)return;e.stopImmediatePropagation();const[id,fi,j,dl]=b.dataset.tlkd.split(':').map(Number),A=kdGet(id,fi);kdSet(id,fi,j,(A[j]??(dl>0?0:0))+dl);kdApplyTL(id,fi);const y=window.scrollY;renderTL();window.scrollTo(0,y);},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.tlkdi)return;e.stopImmediatePropagation();const[id,fi,j]=t.dataset.tlkdi.split(':').map(Number);kdSet(id,fi,j,t.value===''?null:+t.value);kdApplyTL(id,fi);const y=window.scrollY;renderTL();window.scrollTo(0,y);},true);
+/* the step-by-step workout screen */
+const _renderDrillKD=renderDrill;renderDrill=function(step,body,foot){_renderDrillKD(step,body,foot);try{const d=step.d;if(!kindsOf(d))return;const lg=[...body.querySelectorAll('.hlog')].find(x=>/Layups/.test(x.textContent));if(!lg)return;
+  const id=W.id,fi=step.di,v=W.sh[fi],sync=()=>{const t=kdSum(kdGet(id,fi));v.lay={m:t.n?t.m:'',a:t.n?t.a:''};const el=body.querySelector('.kdtot');if(el)el.outerHTML=kdRows(id,fi,'wkd').match(/<div class="kdtot">[\s\S]*?<\/div>/)[0];save();};
+  lg.outerHTML=kdRows(id,fi,'wkd');sync();
+  body.addEventListener('click',e=>{const b=e.target.closest('[data-wkd]');if(!b)return;e.stopPropagation();const[i2,f2,j,dl]=b.dataset.wkd.split(':').map(Number),A=kdGet(i2,f2);const nv=Math.max(0,Math.min(5,(A[j]??0)+dl));kdSet(i2,f2,j,nv);const inp=body.querySelector(`[data-wkdi="${i2}:${f2}:${j}"]`);if(inp)inp.value=nv;sync();});
+  body.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.wkdi)return;const[i2,f2,j]=t.dataset.wkdi.split(':').map(Number);kdSet(i2,f2,j,t.value===''?null:+t.value);sync();});
+  try{trNode(body);}catch(e){}}catch(e){console.warn('kdw',e);}};
+
+/* ================= 🏀 every basketball drill made easy: what it is · how to do it step by step · what to write · a tip ================= */
+/* format: [what it is, steps (| between), what to write, tip] */
+const EZ={
+'Warm up':['Get your body warm before the real drills.','2 easy laps around the court|High knees + leg swings + arm circles|2 minutes of easy dribbling with both hands|A few easy shots close to the rim','Nothing to write — just tap Done.','Don\'t go fast yet — you just want to feel warm.'],
+'Warm-up':['A short, easy start.','Easy dribbling, both hands|A few shots close to the rim|A few easy layups on each side','Nothing to write — just tap Done.','Keep it light.'],
+'Warm up + form shots':['Get warm, then close one-hand shots.','Easy laps + stretch (3 min)|Stand 1 m from the rim|Shoot with ONE hand (your left), then with both|Take a small step back after every 5 makes','Nothing to write — just tap Done.','Hold your hand up after every shot like a "cookie jar".'],
+'Cool down':['Calm down your body after training.','Calf stretch — 30 sec each leg|Hip stretch — 30 sec each side|Touch your toes slowly — 30 sec','Nothing to write — just tap Done.','Breathe slowly.'],
+'Form shots close':['Close shots with perfect form — this builds your shot.','Stand 1 m from the rim on the RIGHT side|Shoot with your LEFT hand only — elbow under the ball|Make 10, then move to the MIDDLE, then the LEFT side|Hold your follow-through after every shot','Write how many you MADE and how many you SHOT (like 30 / 41).','Perfect form beats fast shooting here.'],
+'Catch & shoot mid-range':['Catch the ball and shoot right away, like in a game.','Spin the ball out in front of you so it bounces back|Catch it with a little hop, feet facing the rim|Shoot right away|5 spots around the key — make 5 on each','Write made / shot (like 25 / 40).','Be ready BEFORE the catch: knees bent, hands up.'],
+'Threes':['Three-pointers from 5 spots.','Spots: left corner, left wing, top, right wing, right corner|Make 3 on each spot, then move|Bend your knees — the legs give the power','Write made / shot (like 15 / 33).','If you miss short, use more legs, not more arms.'],
+'Free throws in pairs':['Free throws like in a real game — 2 at a time.','Shoot 2 free throws|Step off the line and walk a small circle|Come back and shoot 2 more|Do this 10 times (20 shots)','Write made / shot (like 14 / 20).','Same routine every time (like 2 dribbles, breathe, shoot).'],
+'Elbow 4-minute':['Shoot from the elbow for 4 minutes — beat your record.','Stand at the elbow (corner of the free-throw line)|Start a 4-minute timer|Shoot, get your rebound, run back, shoot again','Write how many you made (and shot if you counted).','Run back fast — more shots = more makes.'],
+'Mid-range 4 in a row':['Make 4 shots IN A ROW before you move on.','Start at the right elbow|Keep shooting until you make 4 in a row (a miss = start counting again)|Then the top of the key, then the left elbow|If you reach 50 shots on a spot, just move on','For each spot write how many shots it took.','Slow down after a miss — same form every time.'],
+'🔗 Superset: threes → free throws':['Threes, then free throws when you are tired — like a game.','Shoot 3 threes|Go straight to the free-throw line — shoot 2|That is 1 round — do 4 rounds','Write made / shot for threes and for free throws.','Take one deep breath before every free throw.'],
+'Dribble moves (standing)':['Dribble moves in one place, both hands.','30 sec: crossover|30 sec: between the legs|30 sec: behind the back|30 sec: in-and-out|30 sec: your own combo','After each 30-sec round: how many moves + how many times the ball got away.','Stay low and keep your eyes up, not on the ball.'],
+'Moves at speed: 5 levels':['5 dribble moves up the court and a layup — it gets harder every set.','Run 1: 5 moves up the court, then a layup|Set 1 — just the moves|Sets 2–3 — slow into the move, fast out of it|Set 4 — say an animal on every move|Set 5 — a friend calls numbers (1 crossover, 2 behind the back, 3 between the legs, 4 spin, 5 hesitation) and you say a color','For each set: how many mistakes + did the layup go in.','Mistakes are OK — that is how you get faster.'],
+'High layups':['Layups as high as you can jump.','Run in and jump as HIGH as you can|Let the ball go at the very top, off the backboard|2 minutes nonstop, rest, then 2 more minutes','Write how many you made each round.','Reach for the top of the square.'],
+'Pump fake → finish':['Fake a shot, then finish at the rim.','Drive to the rim|Big fake: ball up to your chin, eyes on the rim|Then go up and finish|5 from the right side, 5 from the left','Write made / tried.','Sell the fake — look at the rim like you will shoot.'],
+'Attack from the wing':['Drive from the wing and finish with any finish.','Start on the wing (side of the court)|1 hard dribble toward the rim|Finish with any finish you know — mix them|10 drives','Write made / tried.','Use a different finish each time.'],
+'Free throws: 8 in a row':['Make 8 free throws in a row.','Shoot free throws|Count your makes in a row — a miss starts again from 0|Stop when you make 8 in a row or reach 40 shots','Write how many shots it took (40 if you didn\'t get it).','Same routine every shot.'],
+'Layup':['A normal layup off the backboard.','Drive in, 2 steps|Jump off the opposite foot (right hand → left foot)|Lay it soft off the top corner of the square|4 with the right hand, 3 with the left','Write made / tried for each hand.','Eyes on the square, not the rim.'],
+'Reverse layup':['Go under the rim and finish on the other side.','Drive along the baseline|Go under the rim|Finish on the other side, off the backboard|4 right hand, 3 left hand','Write made / tried.','Use the rim to hide the ball from the defender.'],
+'Rim cross':['Cross under the rim and finish on the far side.','Start on the LEFT side to finish with the RIGHT hand|Go under the rim and finish on the far side|4 with the right hand, then 3 with the left (start on the right side)','Write made / tried for each hand.','Keep the ball high and protected.'],
+'Euro step':['Step one way, then a big step the other way, then finish.','Drive at the rim|First step one way (like you go there)|Then a long step the other way|Finish — 4 right hand, 3 left hand','Write made / tried.','The second step is long and fast.'],
+'Floater':['A soft high shot from 2–3 m, over a tall defender.','Drive into the lane|Stop 2–3 m before the rim|Let it go EARLY — high and soft|4 right hand, 3 left hand','Write made / tried.','Think "high and soft", like a rainbow.'],
+'Power layup':['A strong layup off 2 feet.','Drive in|Jump stop on BOTH feet|Ball at your chin, go up strong|4 right hand, 3 left hand','Write made / tried.','Strong body — nobody takes the ball.'],
+'Push the defender + step':['Make space with your shoulder, then finish.','Drive into a pad, wall or friend with your shoulder|Push off a little to make space|Step and finish|4 right hand, 3 left hand','Write made / tried.','Push with the shoulder, never the hand.'],
+'Gather step':['A long step around the defender, then finish high.','Drive at the rim|One long gather step around the "defender"|Go up and finish high|4 right hand, 3 left hand','Write made / tried.','Gather the ball with both hands on the long step.'],
+'Hard combo':['Your hardest combo at full game speed.','Pick one combo: Key, Spin, Hesi, Pro-hop or Off-hand|Do it at full speed and finish|Use a different combo each time|4 right hand, 3 left hand','Write made / tried.','Game speed — not slow.'],
+'Jump-stop combo':['A big combo that ends with a jump stop and a finish on the other side.','Go left: crossover → eyes on the rim → between the legs|Attack the rim|At the free-throw line look at the rim (sell the shot)|Jump stop on 2 feet, then finish on the OTHER side with the left hand|Mirror it for the right hand','Write made / tried for each hand.','Slow the first 2 times, then full speed.'],
+'Full-court layups':['Layups at both baskets, nonstop.','Layup|Grab the ball, sprint to the other basket|Layup there|Keep going 3 minutes, rest, 3 more minutes','Write how many you made each round.','Sprint, but slow down for the last step.'],
+'Sprint → mid-range pull-up':['Sprint, then 1 dribble and a jump shot.','Sprint from the baseline to half court and back|1 dribble|Stop and shoot from mid-range|15 times','Write made / shot.','Stop on 2 feet before you shoot.'],
+'Transition round 1':['Run the court, then shoot — like a fast break.','Sprint down the court|Catch and shoot from 5 mid-range spots|Finish with 1 three','Write made / shot.','Feet set before the shot.'],
+'Transition round 2 · mid-range':['Same sprints, 5 mid-range shots.','Sprint down the court|Catch and shoot mid-range|5 shots','Write made / shot.','Breathe out when you shoot.'],
+'Transition round 3 · threes':['Same sprints, 5 threes.','Sprint down the court|Catch and shoot a three|5 shots','Write made / shot.','Legs! You are tired — use them more.'],
+'Defensive slides':['Defense slides from side to side.','Get low and wide|Slide from sideline to sideline — feet never touch|30 seconds, rest, again (4 times)','After each round: how many lengths.','Stay low the whole time.'],
+'Full-court layups each hand':['Full-court layups, right hand then left hand.','10 layups with the RIGHT hand (run the court each time)|10 layups with the LEFT hand','Write made / tried.','Right hand = left foot jump.'],
+'Sprint + 2 free throws':['Free throws when you are out of breath.','Sprint down and back|Walk to the line|Shoot 2 free throws|5 rounds','Write made / shot.','Take 1 deep breath before each shot.'],
+'Footwork: triple threat':['The 3 things you can do when you catch: shoot, drive, or pass.','Catch: ball at the hip, knees bent (triple threat)|Jab step → shoot|Jab step → drive|Shot fake → 1 dribble|Front + reverse pivots — slow first, then fast','Write clean reps + mistakes (travels).','Don\'t move your pivot foot.'],
+'1-dribble pull-up':['One dribble and a jump shot, from 5 spots.','From each of 5 spots:|1 dribble LEFT → stop → shoot|1 dribble RIGHT → stop → shoot','Write made / shot.','Go straight up — no jumping forward.'],
+'Shot clock':['Shoot as much as you can in 24 seconds.','Stand on a spot, start 24 sec|Shoot, get the rebound, shoot again — at least 5 shots|5 spots|Every miss = 5 push-ups after the round','Write made / shot.','Quick but with good form.'],
+'Tired shots':['Shoot when you are tired.','Sprint down and back|1 three|1 layup|5 rounds','Write made / shot.','Tired legs = shoot with more legs.'],
+'Drive & decide':['Drive and decide fast: layup or stop and shoot.','Drive hard at the rim|Big space → layup|"Help" comes (imagine or a friend) → stop and shoot|10 drives','Write made / tried.','Decide BEFORE you reach the paint.'],
+'Pressure free throws':['Free throws with a punishment.','Make 2 in a row|Miss one → sprint down and back|5 rounds','Write made / shot.','Same routine — pressure is the test.'],
+'Pump fake → layup':['Fake a shot, 1 dribble, layup.','Ball up like a shot (pump fake)|1 dribble|Layup|10 right hand, 10 left hand','Write made / tried.','The fake must look real.'],
+'🔗 Superset: game chain':['A chain of shots with no break.','3 threes|Sprint|2 layups|2 free throws|That is 1 round — do 2 rounds, no rest inside a round','Write made / shot.','Keep moving — that\'s the point.'],
+'Right-hand dribble moves':['Dribble with your RIGHT hand only (your weak hand).','30 sec: pound (hard dribble in place)|30 sec: side to side|30 sec: front to back|30 sec: crossover to yourself|30 sec: in-and-out','After each 30-sec round: how many moves + how many times the ball got away.','Slow and in control is better than fast and losing it.'],
+'Right-hand form shots':['Close shots with your RIGHT hand — to make your weak hand better.','Stand 1 m from the rim|RIGHT hand only, elbow in|Hold your hand up after the shot|After 5 makes take a small step back|20 shots','Write made / shot (like 11 / 20).','Short and perfect first, then further.'],
+'Right-hand layups':['Layups with your RIGHT hand — 5 kinds, 5 of each.','1 Normal|2 Reverse (finish on the other side)|3 Floater (soft and high)|4 Power (jump off 2 feet)|5 High (reach the top)','After each kind write how many went in (out of 5).','Slow is fine — right hand every time.'],
+'Right-hand floaters':['Soft high shots with the RIGHT hand.','Drive into the lane|Stop 2 m before the rim|Float it high and soft with the right hand|10 tries','Write made / tried.','Let it go early.'],
+'Hook shots':['A hook shot — shoulder to the rim.','Stand close to the rim, side to it|Lift the ball over your head with a straight arm|Flick it in|10 right hand, 10 left hand','Write made / shot.','Your other arm protects the ball.'],
+'Right-hand finishing — pick one':['Finish with your right hand only — pick one way.','Option A: 1-on-1 with a friend — you can only score with the right hand|Option B: slide across the lane and back 3 times → 5 right-hand layups (3 rounds)','Write made / tried.','Even if it\'s hard, keep the right hand.'],
+'Basics: jump stops + pivots':['Stop on 2 feet and turn without traveling.','Dribble|Jump stop on 2 feet — balanced|Front pivot, then reverse pivot on each foot|Ball protected at your hip|Slow and perfect','Write clean reps + mistakes (travels).','Freeze for 1 second after the jump stop.'],
+'Defense: stance + slides':['How to stand and move in defense.','Low and wide, back straight|Hands active, weight on the front of your feet|Slide from sideline to sideline 30 sec — heels never touch|4 rounds','After each round: lengths + how low you stayed (1–5).','Low = fast.'],
+'Defense: closeouts':['Run out to a shooter and stop in time.','Start under the rim|Sprint to a spot on the 3-point line|Small fast steps at the end, 1 hand high|Slide 2 steps to stop the drive|10 times','Write clean reps.','Don\'t fly past — chop your feet.'],
+'Defense: zig-zag slides':['Zig-zag slides up the court.','Slide from the sideline to the middle|Turn (drop step) and slide to the other sideline|Up the court and back = 2 lengths|4 lengths','Write lengths + how low you stayed (1–5).','Turn your hips, not just your feet.'],
+'3-minute layups':['As many layups as you can in 3 minutes.','Start a 3-minute timer|Layups from both sides, nonstop|Count your makes','Write how many you made — beat your record!','Grab the ball before it bounces twice.'],
+'Around the world':['Move around the key — make it to move on.','7 spots from corner to corner|Make the shot to move to the next spot|Go there and back|Once with each hand leading the dribble','Write made / shot.','Same form on every spot.'],
+'"33" free-throw game':['A free-throw game to 33 points.','Make = 1 point|Swish (only net) = 2 points|Miss = −1 point|Play until you reach 33','Write how many shots it took.','Aim for the back of the rim.'],
+'Free shooting':['Shoot whatever you want, at game speed.','Pick your favorite shots|Game speed|10 minutes','Write made / shot if you counted.','Shoot the shots you take in games.'],
+'1-on-1 or HORSE':['Play — 1-on-1 or HORSE.','1-on-1: max 3 dribbles per move|OR HORSE: every shot with your right (weak) hand','Nothing to write — tap Done.','Have fun!'],
+'Knockout / 21 — or 5-minute threes':['Games with friends, or threes alone.','With friends: knockout or 21|Alone: 5 minutes of threes, count the makes','Write your threes made if you were alone.','Beat your record.'],
+'Before: weak-hand layups':['Layups with your right hand before you play.','10 right-hand layups from the right side|10 right-hand layups from the left side','Write made / tried.','Warm up the weak hand first.'],
+'Just play! 🤝':['No plan today — just play with friends.','1-on-1, 2-on-2, 21, HORSE — anything|Try your new moves in a real game','Nothing to write — tap Done.','Have fun! 🤝'],
+'After: 10 free throws tired':['10 free throws right after you play, tired.','Right after the game|10 free throws with your normal routine','Write made / 10.','Breathe, then shoot.'],
+'🎨 Create your own combo':['Make your own move combo.','Mix moves and finishes you know (like hesi → step-back → scoop)|Do it 5 times each side|Save it below with a name','Nothing to write — save the combo.','Name it — it\'s YOUR move.'],
+'👑 Final Boss':['3 bosses back to back, no rest.','🧊 Ice Veins (4 sets)|😤 Down 3 (5 tries)|🏁 Last Shot (5 tries)|Get 3+ in each part to win','Write your score in each part.','Stay calm — it\'s a long one.'],
+'🎯 Three Storm':['Threes from anywhere for 5 minutes.','Start a 5-minute timer|Shoot a three, get your rebound|Run to a NEW spot every time','Write how many threes you made.','Never the same spot twice in a row.'],
+'💥 And-One':['Drive into "contact", finish, then a free throw.','Drive into a chair (or friend) with your shoulder|Finish strong|Then 1 free throw|10 drives — layup = 2, free throw = 1','Write your points.','Finish strong, then breathe on the line.'],
+'☠️ Sudden Death':['Make shots in a row — 3 misses and you\'re out.','5 spots around the 3-point line|Make 2 in a row to move on|3 misses in total = game over','Write how many spots you finished.','Take your time on every shot.'],
+'🚀 Pull-up Duel':['1 dribble and a jump shot — 8 tries.','Start at the 3-point line|1 hard dribble|Stop and shoot from mid-range|Switch sides every try','Write makes out of 8.','Stop on balance before you shoot.'],
+'⏱ Buzzer Beater':['Shoot before the "buzzer".','5 spots|Say "3-2-1" out loud|Catch, max 1 dribble, shoot before "0"|Next spot after every shot','Write how many you made.','Fast feet, calm hands.'],
+'🧘 Free Throw Pressure':['Free throws after jumping jacks.','5 jumping jacks|2 free throws|10 times','Tap how many you made each time.','Breathe before you shoot.'],
+'🏃 Suicide Shooter':['Run, then shoot — 6 sets.','Suicide run: free-throw line, half court, far free-throw line, far baseline — back to the start each time|Then 2 mid-range shots|6 sets','Tap the makes each set.','Slow down 1 second before you shoot.'],
+'💀 Tired Shooter':['Squat jumps, then shots.','10 squat jumps|4 mid-range shots|5 sets','Write makes out of 20.','Use your legs even when tired.'],
+'🔁 Comeback':['Start at −5 and come back to +10.','Close make +1|Mid-range make +2|Three make +3|Any miss −1|Get to +10 in as few shots as you can','Write how many shots it took.','Take smart shots, not just threes.'],
+'📐 Corner Kill':['Corner threes with sprints.','Shoot a corner three|Sprint to the other corner|Shoot again|8 tries','Write makes out of 8.','Feet behind the line!'],
+'😤 Down 3':['Down 3 with 30 seconds left — you need a three.','Drive hard|Stop and "kick it out" (toss it or pass off a wall)|Catch and shoot a three|8 tries — only threes count','Write makes out of 8.','Be ready to shoot when you catch.'],
+'🌍 Around the World':['Around the key — make it to move on.','7 spots from corner to corner|Make it to move on, then back again|5 minutes','Write all your makes.','Same form on every spot.'],
+'🎯 Mid-Range Master':['Only mid-range shots for 4 minutes.','5 spots inside the 3-point line, outside the paint|Shoot, rebound, next spot|4 minutes','Write how many you made.','Square your feet to the rim.'],
+'🤚 Right-Hand Boss':['Right hand only — layups, floaters, hooks.','4 minutes|Layups, floaters and hooks — RIGHT hand only|A make with the left hand doesn\'t count','Write how many you made.','Slow and soft with the right hand.'],
+'🐍 Euro Step Boss':['10 euro steps at game speed.','Start on the wing|Long step one way, long step the other way|Finish|Mix: inside-out and outside-in','Write makes out of 10.','The second step is the big one.'],
+'🗣 Read & React':['The phone calls a move — you do it right away.','Press start — the phone shouts calls|Left! Right! Pull-up! Three! Drive! Right hand! Spin! Step-back! Floater!|Do it right away|4 minutes','Write how many you made.','Listen, don\'t guess.'],
+'🏁 Last Shot':['10 game-winning shots.','Start at the top|Say "3-2-1" out loud|Use one of your moves vs. the chair|1 shot each time','Write makes out of 10.','Pretend it\'s the last second of the final.'],
+'🔥 Layup Rush':['Nonstop layups for 3 minutes.','Right side, then left side, nonstop|Grab it before it bounces twice|3 minutes','Write how many you made.','Fast hands after the shot.'],
+'🪶 Floater Fight':['Only floaters for 3 minutes.','Drive into the lane|Float it soft and high|Both sides — a layup doesn\'t count','Write how many you made.','High and soft.'],
+'🧊 Ice Veins':['Free throws when tired — misses cost push-ups.','Sprint the full court and back|Walk to the line|2 free throws|Miss 1 = 5 push-ups, miss 2 = 10 push-ups|6 sets','Write how many you made each set.','Same routine — be ice cold 🧊.'],
+'Mix · 🦶 jump stops + one-foot landings':['Stop balanced after a sprint.','Sprint 3 steps|Jump stop on 2 feet|Hold 2 seconds, don\'t move|8 times','Write clean reps.','Knees bent when you land.']};
+/* lab: finishes, moves, passes, body control */
+const EZFIN={'Reverse finger roll':['Drive along the baseline|Go under the rim|Finish on the other side — palm UP, soft off the glass'],'Scoop layup':['Drive at the chair ("tall defender")|Ball low, underhand|Scoop it up and over'],
+ 'Up-and-under':['Start at the block, back to the chair|Pump fake hard|Pivot through (step past the chair)|Finish on the other side'],'Wrong-foot floater':['Drive into the lane|Jump off the foot on the SAME side as your shooting hand|Float it soft and high'],
+ 'Euro-scoop':['Euro step (one way, then a long step the other way)|Finish underhand with a scoop'],'Bank shot from under the backboard':['Stand at a bad angle (baseline, under the board)|Use the glass — aim high on the square'],
+ 'Spin finish':['Drive at the chair|Spin around it|Finish with the outside hand'],'Pro-hop finish':['1 dribble, then hop onto BOTH feet (pro hop)|Bump a cushion/wall like contact|Go up strong and finish'],'Floater off 1 dribble':['Start at the free-throw line|1 hard dribble|Float it over the chair']};
+const EZMV={'Hesi-crossover':'Slow down like you stop (eyes up, ball high), then explode with a low crossover','Step-back':'2 dribbles, plant your front foot, push back, land balanced, shoot','Shammgod':'Push the ball out with one hand, pull it back across with the other','Spin-back':'Drive, start a spin, stop halfway and step back for space',
+ 'Side-step':'Drive one way, big hop to the side on both feet, shoot (no travel)','In-and-out':'Fake a crossover (ball goes in), then keep going the same way','Behind-the-back step-back':'Behind-the-back dribble into a step-back shot','Snatch-back':'Drive, pull the ball back hard with one hand, 1 step back, shoot','Double crossover → pull-up':'Two quick crossovers, then a jump shot'};
+const EZPASS={'One-hand push pass':'Dribble, then push the ball with ONE hand to the square — snap your wrist','Behind-the-back pass':'Wrap the ball behind your back and pass to the square','No-look pass':'Look at another spot and pass to the square without looking at it','Wrap-around pass':'Step around an imaginary defender and pass around his body',
+ 'Pocket pass off the dribble':'Low bounce pass right out of your dribble (like a pick & roll)','Skip pass (long)':'Long overhead pass with 2 hands to a far square'};
+const EZBODY={'Jump stops at full speed':['Sprint 3 steps|Stop on 2 feet — no sliding|Hold 2 seconds','Write clean reps.'],'One-foot finishes':['Bump a cushion or wall|Jump off ONE foot|Layup — 5 each side','Write made / tried.'],'Fadeaways':['Start at the block, back to the rim|Turn and lean back a little|Shoot and land balanced','Write made / tried.'],
+ 'Spin stop + balance hold':['Spin move|Stop dead on 2 feet|Hold 3 seconds without moving','Write clean reps.'],'Single-leg landings':['Hop forward on one leg|Land and hold 3 seconds|5 each leg','Write clean reps.'],'Euro step on one line':['Stand on a line on the court|Euro step but stay on the line|Control, not speed','Write clean reps.']};
+function ezOf(n){if(!n)return null;let k=String(n).replace(/^Finish \d+\/\d+: /,''),mix=false;if(/^Mix · /.test(k)){if(EZ[k])return EZ[k];k=k.replace(/^Mix · /,'');mix=true;}
+  if(EZ[k])return EZ[k];let m;
+  if(m=k.match(/^🎩 (.+)$/)){const f=EZFIN[m[1]];if(f)return[`A special finish: ${m[1]}.`,f.join('|')+'|Do 5 each side (10 tries)','Write made / tried. 6 of 10 = ✅ you got it!','Slow the first 2, then game speed.'];}
+  if(m=k.match(/^🌀 (.+?)( · slow footwork| · game speed vs\. the chair| \+ shot| review)$/)){const mv=EZMV[m[1]];if(mv){const v=m[2];
+    if(v===' · slow footwork')return[`Learn the move "${m[1]}" slowly.`,`What: ${mv}|Do it very slowly, perfect feet|Both directions|4 minutes`,'Nothing to write — tap Done.','Slow and right is better than fast and wrong.'];
+    if(v===' · game speed vs. the chair')return[`"${m[1]}" at full speed vs. a chair.`,'Put a chair as a "defender"|Attack it at full speed|Do the move at the chair|Both directions','Nothing to write — tap Done.','Explode out of the move.'];
+    if(v===' + shot')return[`"${m[1]}" and then a shot.`,'Do the move|Shoot right after it|10 from each side','Write makes out of 20. 12/20 = 🔓 move unlocked!','Balance before the shot.'];
+    return[`Practice "${m[1]}" again.`,`What: ${mv}|Do it both directions|5 minutes`,'Nothing to write — tap Done.','Game speed.'];}}
+  if(m=k.match(/^🧱 (.+)$/)){if(EZPASS[m[1]])return[`Pass: ${m[1]}.`,`Tape a square on a wall about 1 m high|${EZPASS[m[1]]}|20 passes`,'Write how many hit the square.','Step into the pass.'];if(/pocket pass off the move/.test(m[1]))return['Do your move, then a low pocket pass.','Do the move|Low bounce pass to a wall square|15 passes','Write how many hit the square.','Pass right out of the move.'];}
+  if(m=k.match(/^🦶 (.+)$/)){const b=EZBODY[m[1]];if(b)return[`Body control: ${m[1]}.`,b[0],b[1],'Land soft, knees bent.'];}
+  return null;}
+/* how-to lists: steps + what to write + tip (keeps the "Don't" list) */
+Object.keys(EZ).forEach(k=>{const e=EZ[k],o=HHOW[k.replace(/^Finish \d+\/\d+: /,'')];HHOW[k]=[[...e[1].split('|'),'✍️ '+e[2],'💡 '+e[3]],o?o[1]:[]];});
+const _hHowOfEZ=hHowOf;hHowOf=function(n){const k=String(n).replace(/^Finish \d+\/\d+: /,''),e=ezOf(n);if(e&&!EZ[k])return[[...e[1].split('|'),'✍️ '+e[2],'💡 '+e[3]],(_hHowOfEZ(n)||[[],[]])[1]];return _hHowOfEZ(n);};
+/* show the simple "what it is" instead of the long text — in the plan, the workout screen and the training log */
+const _hoopLinesEZ=HOOP.lines;HOOP.lines=function(s){const L=_hoopLinesEZ.call(this,s);try{const D=hDrills(s);return L.map((l,i)=>{const d=D[i],e=d&&ezOf(d.n);return e&&d.txt?[l[0],l[1].replace(d.txt,e[0])]:l;});}catch(x){return L;}};
+const _hoopStepsEZ=HOOP.steps;HOOP.steps=function(s,S){const L=_hoopStepsEZ.call(this,s,S);try{return L.map(st=>{const e=ezOf(st.title);return e&&st.text?{...st,text:e[0]}:st;});}catch(x){return L;}};
+const _tlHoopDrillEZ=tlHoopDrill;tlHoopDrill=function(s,d,fi){let h=_tlHoopDrillEZ(s,d,fi);try{const e=ezOf(d.n);if(e)h=h.replace(/<div class="tlwhat"><p>[\s\S]*?<\/p>/,`<div class="tlwhat"><p>${esc(e[0])}</p>`);h=h.replace('<details><summary>📖 Step by step</summary>','<details open><summary>📖 How to do it</summary>');}catch(x){}return h;};
+
+/* ================= 🎮 Clutch Boss: fill in your numbers AFTER the drill (no live tapping) ================= */
+const BXMT=[['bm','✅ Made','#'],['ba','🏀 Tried','#']],BXMISS=[['mst','⬇️ Short','0'],['mlg','⬆️ Long','0'],['mlf','⬅️ Left','0'],['mrt','➡️ Right','0']];
+const BXF={
+ lay:[[...BXMT,['b2','👇 Bounced twice','0']]],
+ three:[[...BXMT,['bs','🔁 Same spot twice','0']]],
+ buzz:[[...BXMT,['bl','⏰ Too late','0']]],
+ react:[[...BXMT,['bw','🤦 Wrong move','0']]],
+ right:[['Layups',['lm','✅ Made','#'],['la','🏀 Tried','#']],['Floaters',['fm','✅ Made','#'],['fa','🏀 Tried','#']],['Hooks',['hm','✅ Made','#'],['ha','🏀 Tried','#']]],
+ down3:[BXMT,['Misses went…',...BXMISS]],last:[BXMT,['Misses went…',...BXMISS]],pullup:[BXMT,['Misses went…',...BXMISS]],corner:[BXMT,['Misses went…',...BXMISS]],
+ ice:[[['i2','✅ Both made','#'],['i1','½ One made','#'],['i0','❌ None','#']]],
+ andone:[[['ad','🚗 Drives','#'],['al','🏀 Layups made','#'],['af','🎯 Free throws made','#']]],
+ sudden:[[['sp','📍 Spots done (0–5)','0–5'],['bm','✅ Made','#'],['ba','🏀 Shots','#']]],
+ come:[[['c1','+1 close','#'],['c2','+2 mid','#']],[['c3','+3 three','#'],['c0','❌ Misses','#']]],
+ final:[[['f1','🧊 Ice sets both (/4)','0–4'],['f2','😤 Threes (/5)','0–5'],['f3','🏁 Last Shot (/5)','0–5']]]};
+const bxFields=id=>BXF[id]||[BXMT];
+const bxRec=(sid,fi)=>{const r=hShot(sid,fi);r.bx=r.bx||{};return r;};
+const bxG=(X,f)=>X[f]==null||X[f]===''?null:+X[f];
+/* score from the numbers · {sc, win?, txt} */
+function bxScore(id,X){const g=f=>bxG(X,f),n=f=>g(f)||0,any=(...f)=>f.some(k=>g(k)!=null);
+  if(id==='final'){if(!any('f1','f2','f3'))return null;const a=n('f1'),b=n('f2'),c=n('f3');return{sc:a+b+c,parts:[a,b,c],win:a>=3&&b>=3&&c>=3};}
+  if(id==='ice'){if(!any('i2','i1','i0'))return null;return{sc:n('i2'),push:n('i1')*5+n('i0')*10};}
+  if(id==='andone'){if(!any('al','af'))return null;return{sc:n('al')*2+n('af')};}
+  if(id==='sudden'){if(!any('sp'))return null;return{sc:Math.min(5,n('sp'))};}
+  if(id==='come'){if(!any('c1','c2','c3','c0'))return null;const p=-5+n('c1')+2*n('c2')+3*n('c3')-n('c0'),sh=n('c1')+n('c2')+n('c3')+n('c0');return{sc:p>=10?sh:null,p,sh};}
+  if(id==='right'){if(!any('lm','fm','hm'))return null;return{sc:n('lm')+n('fm')+n('hm')};}
+  if(!any('bm'))return null;return{sc:n('bm')};}
+const bxPct=(m,a)=>a?` · ${Math.round(m/a*100)}%`:'';
+function bxTot(id,X){const g=f=>bxG(X,f),n=f=>g(f)||0,S=bxScore(id,X);if(!S)return '';const o=[];
+  if(id==='final')o.push(`🧊 ${S.parts[0]}/4 · 😤 ${S.parts[1]}/5 · 🏁 ${S.parts[2]}/5${S.win?' · 👑 all 3+!':''}`);
+  else if(id==='ice'){const t=n('i2')+n('i1')+n('i0'),m=n('i2')*2+n('i1');o.push(`🎯 Free throws ${m}/${t*2}${bxPct(m,t*2)}`,`💪 Push-ups ${S.push}`);}
+  else if(id==='andone'){o.push(`${S.sc} points`);if(g('ad'))o.push(`🏀 Layups ${n('al')}/${n('ad')}`,`🎯 FT ${n('af')}/${n('ad')}`);}
+  else if(id==='come')o.push(S.p>=10?`🔁 Back to +10 in ${S.sh} shots`:`Got to ${S.p>0?'+':''}${S.p} (goal +10)`,`${S.sh} shots`);
+  else if(id==='right'){[['Layups','lm','la'],['Floaters','fm','fa'],['Hooks','hm','ha']].forEach(([l,m,a])=>{if(g(m)!=null)o.push(`${l} ${n(m)}${g(a)?'/'+n(a)+bxPct(n(m),n(a)):''}`);});o.unshift(`${S.sc} made`);}
+  else{if(id==='sudden')o.push(`📍 ${S.sc}/5 spots`);if(g('bm')!=null)o.push(`${n('bm')}${g('ba')?'/'+n('ba')+bxPct(n('bm'),n('ba')):''} made`);
+    if(g('b2'))o.push(`👇 bounced twice ${n('b2')}`);if(g('bs'))o.push(`🔁 same spot ${n('bs')}`);if(g('bl'))o.push(`⏰ too late ${n('bl')}`);if(g('bw'))o.push(`🤦 wrong move ${n('bw')}`);
+    const ms=BXMISS.filter(([f])=>g(f)).map(([f,l])=>`${l.split(' ')[0]}${n(f)}`);if(ms.length)o.push('misses '+ms.join(' '));}
+  return o.join(' · ');}
+function bxNeed(id){if(id==='final')return 'Fill in the 3 parts';const B=CBB[id];return B?`🎯 Target ${B.lo?'≤ ':''}${cbTg(id)} ${B.u}`:'';}
+function bxForm(sid,fi,id){const r=bxRec(sid,fi),X=r.bx,res=((cbS().ses[sid]||{}).res||{})[id],B=CBB[id];
+  const rows=bxFields(id).map(row=>{const lab=typeof row[0]==='string'?row[0]:'',F=lab?row.slice(1):row;
+    return `<div class="tlrow tlcnt bxrow">${lab?`<span>${lab}</span>`:''}<span class="tlpair">${F.map(([f,l,ph])=>`<label><small>${l}</small><input class="tlnum" type="number" inputmode="numeric" min="0" data-bx="${sid}:${fi}:${f}" value="${X[f]??''}" placeholder="${ph}"></label>`).join('')}</span></div>`;}).join('');
+  const tot=bxTot(id,X),S=bxScore(id,X),st=B?cbSt(id):null,h=B?cbLast(id):null;
+  const info=B?`<div class="bxinfo">${bxNeed(id)} · 🏆 Record ${st.rec??'–'} · 👻 Last ${h?(h.sc??'✕'):'–'}</div>`:'';
+  const done=res?`<div class="bxres ${res.win?'w':'l'}">${res.win?'✅ Boss beaten!':'⚔️ The boss won this time — revenge next time'}${res.gh?' · 👻 ghost beaten':''}</div>`
+    :S?`<button class="chip on bxsave" data-bxsave="${sid}:${fi}:${id}">🎮 Save to boss</button>`:'';
+  return `<div class="bxbox"><div class="bxh">✍️ After the drill, fill in:</div>${rows}${tot?`<div class="tltot">📊 ${tot}</div>`:''}${info}${done}</div>`;}
+/* save the result to the boss: level, record, ghost (same rules as the workout) */
+function bxSave(sid,fi,id){const r=bxRec(sid,fi),S=bxScore(id,r.bx);if(!S){toast('Fill in your numbers first');return false;}
+  const C=cbS(),s=HOOP.S[sid],iso=isoD(s?s.date:new Date()),ses=C.ses[sid]=C.ses[sid]||{d:iso,res:{}};if(ses.res[id]){toast('Already saved ✅');return true;}
+  if(id==='final'){if(S.win)C.finalW++;else C.finalL++;ses.res.final={sc:S.sc,win:S.win,parts:S.parts};r.done=true;save();
+    if(S.win)levelUpFx('👑','Final Boss beaten!',`🧊 ${S.parts[0]}/4 · 😤 ${S.parts[1]}/5 · 🏁 ${S.parts[2]}/5`);else toast(`👑 Final Boss wins this time. Need 3+ in each part.`);return true;}
+  const B=CBB[id],st=cbSt(id),sc=S?S.sc:null,tg=cbTg(id),h=cbLast(id),first=st.base==null&&B.ty==='timer';
+  const win=sc!=null&&(B.lo?sc<=tg:sc>=tg)||first&&sc>0,gh=!!(h&&sc!=null&&h.sc!=null&&cbBetter(id,sc,h.sc));
+  if(first&&sc>0)st.base=Math.max(1,sc);const recNew=sc!=null&&(st.rec==null||cbBetter(id,sc,st.rec));if(recNew)st.rec=sc;
+  st.hist.push({d:iso,sc,win,lv:st.lv,tg,gh,sid});if(st.hist.length>40)st.hist.shift();
+  if(win){st.w++;st.ls=0;st.lv++;}else{st.l++;st.ls++;}if(id==='ice'&&S)C.push+=S.push;
+  ses.res[id]={sc,win,gh,tg,bx:1};r.done=true;save();try{BAGC=null;}catch(e){}
+  if(win)levelUpFx(B.e,`${B.n} beaten!`,`${sc} ${B.u} · now Lv ${st.lv}${gh?' · 👻 ghost beaten':''}${recNew&&h?' · 🏆 new record':''}`);
+  else toast(`${B.e} ${B.n} wins this time (${sc??'–'} vs ${B.lo?'≤':''}${tg}) — ⚔️ Revenge next time${gh?' · but you beat your ghost 👻':''}`);return true;}
+/* training log: boss drills get these boxes instead of "Time / Rounds" */
+const _tlHoopDrillBX=tlHoopDrill;tlHoopDrill=function(s,d,fi){let h=_tlHoopDrillBX(s,d,fi);if(!d||!d.boss)return h;try{
+  h=h.replace(/<div class="tlhint">[^<]*<\/div>/g,'').replace(/<div class="tltot">[\s\S]*?<\/div>/g,'').replace(/<div class="tlrow tlcnt">[\s\S]*?<\/label><\/span><\/div>/g,'');
+  const f=bxForm(s.id,fi,d.boss),m=h.match(/<div class="tlrow"><span class="muted">(Mark it done|Just do it — mark how it felt)<\/span>/);
+  h=m?h.replace(m[0],f+'<div class="tlrow"><span class="muted">Mark it done</span>'):h+f;}catch(e){console.warn('bx',e);}return h;};
+/* workout screen: no live +1 / ✓ ✕ buttons — the timer stays, then the same boxes */
+let BXW=null;
+const _cbViewBX=cbView;cbView=function(id,v){if(!BXW)return _cbViewBX(id,v);const B=CBB[id];
+  if(B&&B.ty==='timer')return _cbViewBX(id,v).replace(/<div class="cbcount">[\s\S]*?\+1<\/button><\/div>/,'').replace(/<div class="cbghost[^"]*">[\s\S]*?<\/div>/,'');return '';};
+const _renderBossBX=renderBoss;renderBoss=function(step,body,foot){const sid=W.id,fi=step.di,id=step.d.boss;BXW={sid,fi};_renderBossBX(step,body,foot);
+  body.insertAdjacentHTML('beforeend',`<div id="bxW">${bxForm(sid,fi,id)}</div>`);
+  $('dDone').onclick=()=>{if(CBT){clearInterval(CBT.iv);CBT=null;}const res=((cbS().ses[sid]||{}).res||{})[id];if(res||bxSave(sid,fi,id)){BXW=null;nextStep();}};
+  $('dSkip').onclick=()=>{if(CBT){clearInterval(CBT.iv);CBT=null;}BXW=null;nextStep();};};
+function bxRedraw(sid,fi,id){const w=$('bxW');if(w&&BXW&&BXW.sid===sid&&BXW.fi===fi)w.innerHTML=bxForm(sid,fi,id);
+  if($('v-tlog')&&$('v-tlog').classList.contains('on')){const y=window.scrollY;renderTL();window.scrollTo(0,y);}}
+const bxIdOf=(sid,fi)=>{const d=hFull(HOOP.S[sid])[fi];return d&&d.boss;};
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.bx)return;const[sid,fi,f]=t.dataset.bx.split(':'),r=bxRec(+sid,+fi);
+  r.bx[f]=t.value===''?undefined:Math.max(0,+t.value);if(t.value!=='')r.done=true;save();bxRedraw(+sid,+fi,bxIdOf(+sid,+fi));});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bxsave]');if(!b)return;e.stopPropagation();const[sid,fi,id]=b.dataset.bxsave.split(':');if(bxSave(+sid,+fi,id))bxRedraw(+sid,+fi,id);},true);
+/* how-to: say what to fill in */
+Object.entries(CBB).map(([k,B])=>[k,B.e+' '+B.n]).concat([['final','👑 Final Boss']]).forEach(([k,n])=>{const H=HHOW[n];if(!H)return;
+  const L=bxFields(k).flatMap(r=>(typeof r[0]==='string'?r.slice(1):r).map(x=>x[1]));H[0]=H[0].map(x=>/^✍️/.test(x)?'✍️ After the drill fill in: '+L.join(', ')+'.':x);});
+(()=>{const st=document.createElement('style');st.textContent='.bxbox{margin-top:8px;padding:10px;border-radius:12px;background:rgba(255,140,26,.08);border:1px solid rgba(255,140,26,.25)}.bxh{font-size:12px;font-weight:800;margin-bottom:4px}.bxrow{flex-wrap:wrap;gap:6px}.bxrow>span:first-child{font-size:12px;font-weight:700}.bxinfo{font-size:11px;color:var(--muted);margin-top:6px}.bxsave{margin-top:8px;width:100%;justify-content:center}.bxres{margin-top:8px;font-size:13px;font-weight:800}.bxres.w{color:#40c057}.bxres.l{color:#ff6b6b}#bxW .tlnum{width:64px}';document.head.appendChild(st);})();
 
 /* ================= HEBREW (עברית) ================= */
 // Exact texts
@@ -10107,6 +10348,12 @@ const _handStatsEU=handStats;handStats=function(keep){const o=_handStatsEU(keep)
 ['⚙️ League settings','⚙️ הגדרות ליגה','⚙️ إعدادات الدوري'],['⭐ My team','⭐ הקבוצה שלי','⭐ فريقي'],["🙋 That's me",'🙋 זה אני','🙋 هذا أنا'],['📥 New league data','📥 נתוני ליגה חדשים','📥 بيانات دوري جديدة'],['📥 Update the league','📥 לעדכן את הליגה','📥 حدّث الدوري'],['↺ Back to the built-in data','↺ חזרה לנתונים המקוריים','↺ العودة للبيانات الأصلية'],
 ['Win = 2 points, loss = 1. Tap a team.','ניצחון = 2 נקודות, הפסד = 1. לחץ על קבוצה.','فوز = نقطتان، خسارة = 1. اضغط على فريق.'],['Only stats that every team has (points, 2s, 3s, free throws, +/-). Points per game: 2+ games.','רק נתונים שיש לכל הקבוצות (נקודות, 2, 3, עונשין, +/-). נקודות למשחק: 2+ משחקים.','فقط إحصاءات لدى كل الفرق (نقاط، 2، 3، رميات، +/-). نقاط/مباراة: مباراتان+.'],
 ['Team','קבוצה','الفريق'],['Player','שחקן','اللاعب'],['place','מקום','المركز'],['record','מאזן','السجل'],['pts / game','נק׳ למשחק','نقاط/مباراة'],['allowed','ספגו','استقبل'],['No player stats','אין נתוני שחקנים','لا إحصاءات لاعبين'],['📆 My game dates','📆 תאריכי המשחקים שלי','📆 مواعيد مبارياتي'],['📆 Change game dates','📆 לשנות תאריכי משחקים','📆 غيّر مواعيد المباريات'],['🔄 Use the league dates','🔄 להשתמש בתאריכי הליגה','🔄 استخدم مواعيد الدوري'],['Change a date or time and tap ✓. Trainings around games move by themselves.','שנה תאריך או שעה ולחץ ✓. האימונים סביב המשחקים זזים לבד.','غيّر التاريخ أو الوقت واضغط ✓. التمارين حول المباريات تتحرك وحدها.'],['No games left','לא נשארו משחקים','لا مباريات متبقية'],
+['Normal','רגיל','عادي'],['Reverse','ריברס','عكسي'],['Floater','פלואטר','فلوتر'],['Power (2 feet)','פאוור (2 רגליים)','قوة (قدمان)'],['High','גבוה','عالٍ'],
+['Normal layup — 2 steps, jump off the LEFT foot, right hand up high.','לייאפ רגיל — 2 צעדים, קפיצה מרגל שמאל, יד ימין למעלה.','سلة عادية — خطوتان، اقفز من القدم اليسرى، اليد اليمنى عاليًا.'],['Go under the rim and finish on the other side, right hand.','עוברים מתחת לטבעת ומסיימים בצד השני, יד ימין.','مر تحت الحلقة وأنهِ من الجهة الأخرى باليمنى.'],
+['Stop 1–2 steps before the rim and float it high and soft.','עוצרים 1–2 צעדים לפני הטבעת וזורקים גבוה ורך.','توقف قبل الحلقة بخطوة أو اثنتين وارمِها عالية وناعمة.'],['Jump stop, jump off BOTH feet, strong and high.','עצירה בקפיצה, קפיצה משתי רגליים, חזק וגבוה.','توقف بقفزة، اقفز بالقدمين، بقوة وعلو.'],['Reach as high as you can, finish off the square.','מגיעים הכי גבוה שאפשר, מסיימים מהריבוע.','اصعد لأعلى ما يمكن وأنهِ من المربع.'],
+['✍️ After each kind, write how many went in (out of 5).','✍️ אחרי כל סוג, תכתוב כמה נכנסו (מתוך 5).','✍️ بعد كل نوع اكتب كم دخلت (من 5).'],['✍️ Write how many went in, and how many you shot (like 14 / 20).','✍️ תכתוב כמה נכנסו וכמה זרקת (למשל 14 / 20).','✍️ اكتب كم دخلت وكم رميت (مثل 14 / 20).'],
+['✍️ After each 30-second round: how many moves you did, and how many times the ball got away from you (0 = perfect).','✍️ אחרי כל סיבוב של 30 שניות: כמה מהלכים עשית, וכמה פעמים הכדור ברח לך (0 = מושלם).','✍️ بعد كل جولة 30 ثانية: كم حركة قمت بها، وكم مرة أفلتت الكرة (0 = ممتاز).'],
+['Moves','מהלכים','حركات'],['Lost the ball','הכדור ברח','أفلتت الكرة'],['✍️ Count the good passes and the bad ones (bad = missed the target or the ball flew away).','✍️ תספור מסירות טובות ורעות (רעה = פספסת את המטרה או שהכדור עף).','✍️ عد التمريرات الجيدة والسيئة.'],['✍️ Write how many you did.','✍️ תכתוב כמה עשית.','✍️ اكتب كم فعلت.'],
 ['Your emoji + color (friends see it)','האימוג׳י והצבע שלך (חברים רואים)','رمزك ولونك (يراه الأصدقاء)'],['🏠 When do you get home from school?','🏠 מתי את/ה חוזר/ת מבית הספר?','🏠 متى تعود من المدرسة؟'],['😴 How much do you usually sleep?','😴 כמה את/ה ישן/ה בדרך כלל?','😴 كم تنام عادة؟'],
 ['💭 Why do you want this? (we\'ll remind you on hard days)','💭 למה את/ה רוצה את זה? (נזכיר לך בימים קשים)','💭 لماذا تريد هذا؟ (سنذكرك في الأيام الصعبة)'],['🙅 What do you NOT like doing?','🙅 מה את/ה לא אוהב/ת לעשות?','🙅 ما الذي لا تحب فعله؟'],['🧠 Smart week','🧠 שבוע חכם','🧠 أسبوع ذكي'],['Yes please','כן בבקשה','نعم من فضلك'],
 ['Every Saturday night the app looks at next week (games, tests, events) and suggests better days for your trainings. You say OK or not.','כל מוצאי שבת האפליקציה בודקת את השבוע הבא (משחקים, מבחנים, אירועים) ומציעה ימים טובים יותר לאימונים. את/ה מחליט/ה.','كل ليلة سبت يفحص التطبيق الأسبوع القادم (مباريات، امتحانات، مناسبات) ويقترح أيامًا أفضل. أنت تقرر.'],
@@ -10134,7 +10381,7 @@ const _handStatsEU=handStats;handStats=function(keep){const o=_handStatsEU(keep)
 ['🤖 My league with Claude','🤖 הליגה שלי עם Claude','🤖 دوريي مع Claude'],['🤖 Add my league with Claude','🤖 להוסיף את הליגה שלי עם Claude','🤖 أضف دوريي مع Claude'],['📥 Use this league','📥 להשתמש בליגה הזאת','📥 استخدم هذا الدوري'],['🏆 This is the Shomron kids league','🏆 זאת ליגת הילדים שומרון','🏆 هذا دوري أطفال شومرون'],['🤖 My league with Claude (screenshots → league)','🤖 הליגה שלי עם Claude (צילומי מסך → ליגה)','🤖 دوريي مع Claude (لقطات → دوري)'],["🤒 Didn't go?",'🤒 לא הלכתי?','🤒 لم تذهب؟'],["Didn't feel good",'לא הרגשתי טוב','لم أشعر بخير'],['Hurt','פצוע','مصاب'],['School / tests','בית ספר / מבחנים','المدرسة / امتحانات'],['Family / event','משפחה / אירוע','العائلة / مناسبة'],["Why didn't you go?",'למה לא הלכת?','لماذا لم تذهب؟'],["Team practice — didn't go",'אימון קבוצה — לא הלכתי','تدريب الفريق — لم أذهب']];
  X.forEach(([e,h,a])=>{if(HE[e]==null)HE[e]=h;if(AR[e]==null)AR[e]=a;});
  [[/^Let's make the app yours, (.+)$/,'בוא נתאים את האפליקציה אליך, $1','لنجعل التطبيق لك، $1'],[/^(\d+) of 5 plans · make a new one or change one$/,'$1 מתוך 5 תוכניות · תכין חדשה או תשנה','$1 من 5 خطط · اصنع جديدة أو غيّر واحدة'],[/^(\d+) weeks · (\d+)× a week$/,'$1 שבועות · $2 פעמים בשבוע','$1 أسابيع · $2 مرات في الأسبوع'],
-  [/^(\d+) trainings$/,'$1 אימונים','$1 تمارين'],[/^(\d+)× a week$/,'$1 פעמים בשבוע','$1 مرات في الأسبوع'],[/^(\d+) weeks$/,'$1 שבועות','$1 أسابيع'],[/^🥊 You vs (.+): (.+)$/,'🥊 אתה נגד $1: $2','🥊 أنت ضد $1: $2'],[/^last (.+) · since (.+)$/,'לאחרונה $1 · מאז $2','آخر مرة $1 · منذ $2'],[/^Round (\d+)$/,'מחזור $1','الجولة $1'],[/^(.+) · updated (.+)$/,'$1 · עודכן $2','$1 · تحديث $2'],[/^in (\d+)d$/,'בעוד $1 ימים','بعد $1 أيام']
+  [/^(\d+) trainings$/,'$1 אימונים','$1 تمارين'],[/^(\d+)× a week$/,'$1 פעמים בשבוע','$1 مرات في الأسبوع'],[/^(\d+) weeks$/,'$1 שבועות','$1 أسابيع'],[/^🥊 You vs (.+): (.+)$/,'🥊 אתה נגד $1: $2','🥊 أنت ضد $1: $2'],[/^last time: (\d+)\/5$/,'בפעם הקודמת: $1/5','المرة السابقة: $1/5'],[/^last (.+) · since (.+)$/,'לאחרונה $1 · מאז $2','آخر مرة $1 · منذ $2'],[/^Round (\d+)$/,'מחזור $1','الجولة $1'],[/^(.+) · updated (.+)$/,'$1 · עודכן $2','$1 · تحديث $2'],[/^in (\d+)d$/,'בעוד $1 ימים','بعد $1 أيام']
  ].forEach(([rx,he,ar])=>{HE_RX.unshift([rx,he]);AR_RX.unshift([rx,ar]);});})();
 /* girls get girls' Hebrew wording */
 (()=>{try{if(!PROF||PROF.sex!=='f')return;const W=[['אתה','את'],['לחץ','לחצי'],['בחר','בחרי'],['כתוב','כתבי'],['הקלד','הקלידי'],['הוסף','הוסיפי'],['נסה','נסי'],['תנסה','תנסי'],['בוא','בואי'],['קום','קומי'],['התחל','התחילי'],['תתחיל','תתחילי'],['המשך','המשיכי'],['תמשיך','תמשיכי'],['תעשה','תעשי'],['עשה','עשי'],['תשתה','תשתי'],['שתה','שתי'],['תאכל','תאכלי'],['תישן','תישני'],['תזכור','תזכרי'],['זכור','זכרי'],['תרגיש','תרגישי'],['מרגיש','מרגישה'],['מוכן','מוכנה'],['עייף','עייפה'],['רעב','רעבה'],['יכול','יכולה'],['צריך','צריכה'],['מתאמן','מתאמנת'],['תתאמן','תתאמני'],['התאמן','התאמני'],['אלוף','אלופה'],['גיבור','גיבורה'],['שמור','שמרי'],['בדוק','בדקי'],['תבדוק','תבדקי'],['פתח','פתחי'],['שלח','שלחי'],['העתק','העתיקי'],['הדבק','הדביקי'],['תן','תני'],['קח','קחי'],['תלך','תלכי'],['חזור','חזרי'],['תחזור','תחזרי'],['תנוח','תנוחי'],['נוח','נוחי'],['בן כמה','בת כמה'],['תשכח','תשכחי'],['תוסיף','תוסיפי'],['תכתוב','תכתבי'],['תבחר','תבחרי'],['תלחץ','תלחצי'],['תקום','תקומי'],['תשמור','תשמרי'],['גאה בך','גאה בך'],['ספר לי','ספרי לי']];
