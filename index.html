@@ -1058,6 +1058,17 @@ details.hhowbox[open] summary{margin-bottom:6px}
 .kdbox{display:flex;flex-direction:column;gap:6px;margin:6px 0}.kdrow{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--card2);border-radius:12px;padding:8px 10px}.kdrow>div{display:flex;flex-direction:column;min-width:0}.kdrow small{color:var(--muted);font-size:11px;line-height:1.3}.kdrow .kdl{color:var(--accent);font-weight:700}
 .kdin{display:flex;align-items:center;gap:4px;flex:none}.kdin input{width:42px;text-align:center;font-size:17px;font-weight:800;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 0;color:var(--ink)}.kdin i{color:var(--muted);font-style:normal;font-size:12px}.kdin button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:800}
 .kdtot{font-size:13px;font-weight:700;padding:4px 2px}.tlhint{font-size:12px;color:var(--accent);margin:4px 0 6px;line-height:1.4}
+.btxbox{margin:8px 0;padding:10px;border-radius:14px;background:rgba(255,140,26,.07);border:1px solid rgba(255,140,26,.28)}
+.btxh{font-weight:800;font-size:14px;margin-bottom:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btx .tlsets{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin:4px 0}
+.btx .tlsets label{display:flex;flex-direction:column;gap:2px}.btx .tlsets small{font-size:10px;color:var(--muted)}
+.btxz{margin-top:8px}.btxcourt{width:100%;max-width:320px;display:block;margin:4px auto}
+.btxzl{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px;margin-top:4px}
+.btxzl div{background:var(--card2);border-radius:10px;padding:5px 7px;display:flex;flex-direction:column;font-size:11px}.btxzl b{font-size:14px}
+.bxinfo{font-size:11px;color:var(--muted);margin-top:6px}
+.rdorow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.rdorow small{flex-basis:100%;font-size:12px}
+.pnow{width:100%;margin:6px 0 8px}.pnow small{font-weight:600;opacity:.8}
+
 </style>
 </head>
 <body class="home">
@@ -9878,6 +9889,239 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bxsave]');
 Object.entries(CBB).map(([k,B])=>[k,B.e+' '+B.n]).concat([['final','👑 Final Boss']]).forEach(([k,n])=>{const H=HHOW[n];if(!H)return;
   const L=bxFields(k).flatMap(r=>(typeof r[0]==='string'?r.slice(1):r).map(x=>x[1]));H[0]=H[0].map(x=>/^✍️/.test(x)?'✍️ After the drill fill in: '+L.join(', ')+'.':x);});
 (()=>{const st=document.createElement('style');st.textContent='.bxbox{margin-top:8px;padding:10px;border-radius:12px;background:rgba(255,140,26,.08);border:1px solid rgba(255,140,26,.25)}.bxh{font-size:12px;font-weight:800;margin-bottom:4px}.bxrow{flex-wrap:wrap;gap:6px}.bxrow>span:first-child{font-size:12px;font-weight:700}.bxinfo{font-size:11px;color:var(--muted);margin-top:6px}.bxsave{margin-top:8px;width:100%;justify-content:center}.bxres{margin-top:8px;font-size:13px;font-weight:800}.bxres.w{color:#40c057}.bxres.l{color:#ff6b6b}#bxW .tlnum{width:64px}';document.head.appendChild(st);})();
+/* How To · Hoops: 🏆 → 🎮 Clutch Boss, the 6 names, lab days, why the order can move */
+(()=>{try{const u=document.querySelector('#tips-hoop details ul');if(!u)return;
+  u.innerHTML=`<li><b>6 workouts, 12 trainings in a loop:</b> 🎯 → 🏃 → 🔥 → ⚡ → 🎮 → 💪 → 🎯 → ⚡ → 🔥 → 💪 → 🎮 → 🏃 → again. Always easy → hard → easy → hard.</li>
+  <li><b>The 6:</b> 🎯 Shooting · 🏃 Dribble & Finishing · 🔥 Game Shots · ⚡ Game Speed · 💪 Weak Hand + Defense · 🎮 Clutch Boss.</li>
+  <li><b>Lab days:</b> On Fridays you get a small lab: 🎩 Creative finishes · 🌀 Signature move · 🧱 Passing · 🦶 Body control. It doesn't change the loop, and you can turn it into a full workout.</li>
+  <li><b>Your days:</b> Monday (or Tuesday) + Saturday. Change them at the top of the plan.</li>
+  <li><b>Missed one?</b> Mark it ✕ or 🤒 — next week gets a 3rd training, and the missed workout is the next one you do.</li>
+  <li><b>Full version = your normal training.</b> Short on time or tired? Open the day and pick a shorter one.</li>
+  <li><b>The order can move:</b> The day before a game is always light (🎯 or 🎮, short). No ⚡ the day after Friday gym. A missed workout comes next. So your real days can be a bit different from the loop — the Plan tab always shows the right one.</li>`;}catch(e){console.warn('howto',e);}})();
+
+/* ================= v100l · 🏁 test day log with every spot · zones · split a test · real test time ================= */
+/* shorter test (you picked): 60 free throws (1 set of 10 after each combo = your rest) · combos ×8 (4 from each side) · short warm-up */
+(()=>{try{const F=BT('ft100');Object.assign(F,{n:'60 free throws',of:60,how:'Your normal routine, 6 sets of 10. On test day A: 1 set of 10 right after each combo — that is your rest. Count makes.'});
+  BTESTS.hard.L.filter(t=>/^cmb\d$/.test(t.k)).forEach(t=>{t.of=8;t.n=t.n.replace('×10','×8');t.how=t.how.replace('5 from each side','4 from each side');});
+  [['ft40','48/60','48 of 60 free throws in a test',48],['ft45','54/60','54 of 60 free throws in a test',54]].forEach(([id,t,d,n])=>{const b=BADGES.find(x=>x[0]===id);if(b){b[2]=t;b[3]=d;b[4]=a=>a.ft100>=n;}});}catch(e){console.warn('btshort',e);}})();
+(()=>{const STP=HOOP.steps;HOOP.steps=function(s){const out=STP.call(this,s);if(!s.htest||!BTESTS[s.htest])return out;try{const X=BTESTS[s.htest];
+  if(s.tday){const w=out.findIndex(x=>/^Warm up/.test(x.title||''));if(w>0){const st=out.splice(w,1)[0];if(out[w]&&out[w].type==='rest'&&(!out[w-1]||out[w-1].type==='rest'))out.splice(w,1);
+    out.unshift({...st,big:'3',unit:'minutes',text:'Short warm-up: 1 easy lap, leg swings + arm circles, 1 minute of dribbling, 5 close shots.'});}}
+  if(X.L.some(t=>t.k==='ft100')&&X.L.some(t=>/^cmb\d$/.test(t.k))){const i=out.findIndex(st=>st.t&&st.t.k==='ft100');if(i>=0)out.splice(i,out[i+1]&&out[i+1].type==='rest'?2:1);
+    const F=BT('ft100'),N=Math.round(F.of/10);let n=0;
+    for(let j=0;j<out.length&&n<N;j++){const st=out[j];if(!(st.t&&/^cmb\d$/.test(st.t.k)))continue;
+      const fs={type:'drill',kind:`🎯 Free throws · set ${n+1} of ${N} · your rest`,title:`10 free throws · set ${n+1} of ${N}`,big:'',unit:'',text:'Your rest after the combo: walk to the line, breathe, normal routine. 10 shots, count makes.',t:{...F,of:10,set:n,n:`10 free throws · set ${n+1} of ${N}`},d:{n:'ft'}};
+      if(out[j+1]&&out[j+1].type==='rest')out.splice(j+1,1,fs);else out.splice(j+1,0,fs);n++;j++;}}}catch(e){console.warn('btsteps',e);}return out;};})();
+const _rbtFT=renderBTest;renderBTest=function(step,body,foot){_rbtFT(step,body,foot);const t=step.t;if(!t||t.set==null)return;
+  const E=btEntry(W.id,isoD(W.s.date),W.s.htest);E.x=E.x||{};const X=E.x.ft100=E.x.ft100||{},inp=$('btIn');inp.value=X['s'+t.set]??'';
+  $('btSave').onclick=()=>{const n=parseInt(inp.value,10);if(isNaN(n)){toast('Enter your makes, or tap Skip');return;}X['s'+t.set]=Math.min(10,Math.max(0,n));const v=btxVal(BT('ft100'),X);if(v!=null)E.r.ft100=v;save();nextStep();};};
+/* real times (~150 min test day A, ~130 B) */
+(()=>{try{Object.assign(BTESTS.shoot,{min:30});Object.assign(BTESTS.hard,{min:45});Object.assign(BTESTS.game,{min:30});Object.assign(BTESTS.mid,{min:50});Object.assign(BTESTS.drib,{min:25});Object.assign(BTESTS.off,{min:20});
+  ['tA','tB'].forEach(g=>{const X=BTESTS[g];X.min=X.ks.reduce((a,k)=>a+BTESTS[k].min,0)+25;});}catch(e){console.warn('btmin',e);}})();
+const SP5=['L corner','L wing','Top','R wing','R corner'],SP7=['L baseline','L short corner','L elbow','Top','R elbow','R short corner','R baseline'];
+/* what you fill in for each test */
+function btxDef(t){const k=t.k,h=t.how||'';
+  if(k==='three30')return{g:SP5.map((l,i)=>['s'+i,l,6]),z:SP5};
+  if(k==='ft100')return{g:Array.from({length:Math.round(t.of/10)},(_,i)=>['s'+i,'Set '+(i+1),10])};
+  if(/^fin\d+$/.test(k)||k==='fbreak')return{g:[['L','Left hand',t.of/2],['R','Right hand',t.of/2]]};
+  if(/^cmb\d$/.test(k))return{g:/each side/.test(h)?[['L','Left side',t.of/2],['R','Right side',t.of/2]]:[['m','Made',t.of]],x:[['tr','✕ Travel / lost ball'],['sl','⏱ Too slow (5 s+)']]};
+  if(k==='mid100')return{p:SP7,z:SP7};
+  if(k==='close40')return{p:['Bank shots','Short jumpers','Push shots / other']};
+  if(k==='cs20')return{g:[['a','Rounds 1–5',10],['b','Rounds 6–10 (tired)',10]]};
+  if(k==='clutchft')return{g:Array.from({length:5},(_,i)=>['s'+i,'Round '+(i+1),2])};
+  if(k==='buzzer')return{g:[['m','Made',5]],x:[['late','⏰ Too late']]};
+  if(t.t==='made')return{g:[['m','Made',t.of]]};
+  if(t.t==='count')return{c:1,x:[k==='rmikan'?['fl','👇 Ball touched the floor']:['lost','❌ Lost the ball']]};
+  if(t.t==='time')return{tries:2};
+  if(t.t==='cm')return{tries:3};
+  return{g:[['m','Result',t.of||0]]};}
+function btxVal(t,X){const D=btxDef(t),g=f=>X[f]==null||X[f]===''?null:+X[f];
+  if(D.g){const v=D.g.map(([f])=>g(f)).filter(v=>v!=null);if(!v.length)return null;const s=v.reduce((a,b)=>a+b,0);return t.of?Math.min(t.of,s):s;}
+  if(D.p){const v=D.p.map((_,j)=>g('m'+j)).filter(v=>v!=null);if(!v.length)return null;return Math.min(t.of,v.reduce((a,b)=>a+b,0));}
+  if(D.c)return g('c');
+  if(D.tries){const v=Array.from({length:D.tries},(_,j)=>g('t'+j)).filter(v=>v!=null&&v>0);if(!v.length)return null;return t.t==='time'?Math.min(...v):Math.max(...v);}
+  return null;}
+const btxPrev=(k,id)=>{const t=BT(k),v=(ST.hoop.tests||[]).filter(x=>x.id!==id&&x.r&&x.r[k]!=null).map(x=>({d:dOf(x.d),v:+x.r[k]})).sort((a,b)=>a.d-b.d).map(x=>x.v);
+  return{last:v.length?v[v.length-1]:null,best:v.length?(t.t==='time'?Math.min(...v):Math.max(...v)):null};};
+function btxOne(s,t,i,v,x){const D=btxDef(t),key=`${s.id}:${t.k}`,inp=(f,ph)=>numIn(`data-btx="${key}:${f}"${t.t==='time'?' step="0.1"':''}`,x[f],ph);let body='';
+  if(D.g)body=`<div class="tlsets">${D.g.map(([f,l,mx])=>`<label><small>${l}${mx?' · /'+mx:''}</small>${inp(f,mx?'/'+mx:'#')}</label>`).join('')}</div>`;
+  if(D.p)body=D.p.map((l,j)=>`<div class="tlrow"><span>📍 ${l}</span><span class="tlpair">${inp('m'+j,'made')}<i>/</i>${inp('a'+j,'tried')}</span></div>`).join('');
+  if(D.c)body=`<div class="tlrow"><span>${t.u?t.u[0].toUpperCase()+t.u.slice(1):'Count'}${t.timer?` in ${t.timer} s`:''}</span>${inp('c','#')}</div>`;
+  if(D.tries)body=`<div class="tlsets">${Array.from({length:D.tries},(_,j)=>`<label><small>Try ${j+1} · ${t.t==='time'?'sec':'cm'}</small>${inp('t'+j,t.t==='time'?'sec':'cm')}</label>`).join('')}</div>`;
+  if(D.x)body+=`<div class="tlsets">${D.x.map(([f,l])=>`<label><small>${l}</small>${inp(f,'0')}</label>`).join('')}</div>`;
+  const P=btxPrev(t.k,s.id);let ex='';
+  if(D.p){const a=D.p.map((_,j)=>+x['a'+j]||0).reduce((p,q)=>p+q,0);if(a)ex=` · tried ${a}`;}
+  if(v!=null&&D.g&&D.g.length>1){const lo=D.g.map(([f,l,mx])=>({l,p:x[f]!=null&&x[f]!==''&&mx?(+x[f])/mx:null})).filter(o=>o.p!=null).sort((a,b)=>a.p-b.p);if(lo.length>1&&lo[0].p<lo[lo.length-1].p)ex+=` · 💪 best: ${lo[lo.length-1].l} · 🎯 work on: ${lo[0].l}`;}
+  const better=v!=null&&P.best!=null&&(t.t==='time'?v<P.best:v>P.best);
+  const tot=v!=null?`<div class="tltot">📊 ${btFmt(t,v)}${t.t==='made'?' · '+Math.round(v/t.of*100)+'%':''}${ex}${better?' · 🏆 new best!':''}</div>`:'';
+  return `<div class="tldrill btx"><div class="tldh"><b>${i+1}. ${esc(t.n)}</b></div><p class="muted" style="font-size:12px;margin:2px 0 6px">${esc(t.how)}</p>${body}${tot}<div class="bxinfo">Last test: ${btFmt(t,P.last)} · Best: ${btFmt(t,P.best)}</div></div>`;}
+function btxTL(s){const X=BTESTS[s.htest];if(!X)return '';const e=(ST.hoop.tests||[]).find(x=>x.id===s.id),R=e?e.r:{},XX=(e&&e.x)||{},n=X.L.filter(t=>R[t.k]!=null).length;
+  return `<div class="btxbox"><div class="btxh">${X.emo} ${esc(X.name)} · ~${X.min} min · ${n}/${X.L.length} done${s.tday?` <button class="chip" data-tdsplit="${s.id}">✂️ Split into 2 days</button>`:''}</div>
+   <p class="muted" style="font-size:12px;margin:0 0 6px">✍️ Fill in each spot / set after you do it. The total saves by itself into your test records.</p>${X.L.map((t,i)=>btxOne(s,t,i,R[t.k],XX[t.k]||{})).join('')}</div>`;}
+/* training log: a test day shows the TEST (not the normal workout); a mini test shows the test first, then the short workout */
+let BTX_NOH=false;const _hFullBTX=hFull;hFull=function(s){if(BTX_NOH&&s&&s.tday)return [];return _hFullBTX(s);};
+const _tlCardBTX=tlCard;tlCard=function(plan,s){if(plan.key!=='hoop'||s.extra||!s.htest||!BTESTS[s.htest])return _tlCardBTX(plan,s);let h;BTX_NOH=true;try{h=_tlCardBTX(plan,s);}finally{BTX_NOH=false;}
+  try{const b=btxTL(s),i1=h.indexOf('<div class="tldrill'),i2=h.indexOf('<button class="btn sec" style="width:100%;margin-top:10px" data-tladd'),at=i1>=0&&(i2<0||i1<i2)?i1:i2;h=at>=0?h.slice(0,at)+b+h.slice(at):h+b;}catch(e){console.warn('btx',e);}return h;};
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.btx)return;const[sid,k,f]=t.dataset.btx.split(':'),s=HOOP.S[+sid];if(!s)return;
+  const E=btEntry(+sid,isoD(s.date),s.htest);E.x=E.x||{};const X=E.x[k]=E.x[k]||{};const raw=String(t.value).replace(',','.');
+  if(raw==='')delete X[f];else X[f]=Math.max(0,+raw);const T=BT(k),v=btxVal(T,X),P=btxPrev(k,+sid);
+  if(v!=null)E.r[k]=v;else if(!Object.keys(X).length)delete E.r[k];
+  if(k==='svert'||k==='broad'){try{const J=ST.jump;let m=J.maxLog.find(x=>x.ht===+sid);if(!m){m={d:new Date().toISOString(),m:{},ht:+sid};J.maxLog.push(m);}if(v!=null){m.m[k==='svert'?'vert':'broad']=v;if(m.m.vert!=null)m.r=m.m.vert;}}catch(_){}}
+  save();const y=window.scrollY;renderTL();window.scrollTo(0,y);
+  if(v!=null&&P.best!=null&&(T.t==='time'?v<P.best:v>P.best)&&!X._pb){X._pb=1;save();levelUpFx('🏆','New best!',`${T.n}: ${btFmt(T,v)}`);}});
+/* 📍 zones: threes (5 spots) and mid-range (7 spots) on a court, + left / right and sets for the others */
+function btxZones(k){const t=BT(k),D=btxDef(t),T=(ST.hoop.tests||[]).filter(x=>x.x&&x.x[k]).sort((a,b)=>dOf(a.d)-dOf(b.d));if(!T.length)return '';
+  const last=T[T.length-1].x[k];let rows=[];
+  if(D.g)rows=D.g.map(([f,l,mx])=>{const lv=last[f],all=T.map(e=>e.x[k][f]).filter(v=>v!=null&&v!=='');const m=all.reduce((a,b)=>a+(+b),0),a=all.length*mx;return{l,lv:lv!=null&&lv!==''?`${lv}/${mx}`:'–',p:a?m/a:null};});
+  if(D.p)rows=D.p.map((l,j)=>{const lm=last['m'+j],la=last['a'+j];let m=0,a=0;T.forEach(e=>{const X=e.x[k];if(X['m'+j]!=null&&X['a'+j])(m+=+X['m'+j],a+=+X['a'+j]);});return{l,lv:la?`${lm||0}/${la}`:'–',p:a?m/a:null};});
+  if(!rows.length)return '';const col=p=>p==null?'var(--muted)':p>=.5?'#3ddc84':p>=.35?'#ffb627':'#ff6b6b';
+  let court='';if(D.z){const P5=[[16,22],[42,78],[100,104],[158,78],[184,22]],P7=[[30,14],[56,36],[66,70],[100,84],[134,70],[144,36],[170,14]],pts=D.z.length===5?P5:P7;
+    court=`<svg viewBox="0 0 200 122" class="btxcourt"><rect x="1" y="1" width="198" height="120" rx="6" fill="none" stroke="var(--line)"/><path d="M14 1 V30 A88 88 0 0 0 186 30 V1" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="70" y="1" width="60" height="56" fill="none" stroke="var(--line)"/><circle cx="100" cy="14" r="6" fill="none" stroke="#ff8c1a" stroke-width="2"/>
+     ${rows.map((r,i)=>`<g><circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="13" fill="${col(r.p)}" opacity=".9"/><text x="${pts[i][0]}" y="${pts[i][1]+4}" text-anchor="middle" font-size="10" font-weight="800" fill="#111">${r.p==null?'–':Math.round(r.p*100)+'%'}</text></g>`).join('')}</svg>`;}
+  return `<div class="btxz"><div class="btxh" style="font-size:12px">📍 Zones · ${T.length} test${T.length>1?'s':''} (% of all tests)</div>${court}<div class="btxzl">${rows.map(r=>`<div><span>${r.l}</span><b style="color:${col(r.p)}">${r.p==null?'–':Math.round(r.p*100)+'%'}</b><small class="muted">last ${r.lv}</small></div>`).join('')}</div></div>`;}
+const _btCardZ=btCard;btCard=function(){let h=_btCardZ();try{btG().forEach(([,X])=>X.L.forEach(t=>{const z=btxZones(t.k);if(!z)return;const a=`<details class="btrow"><summary><span>${t.n}</span>`,i=h.indexOf(a);if(i<0)return;const j=h.indexOf('</details>',i);if(j>0)h=h.slice(0,j)+z+h.slice(j);}));}catch(e){console.warn('btz',e);}return h;};
+/* ✂️ split a test day into 2 days — you pick which tests go to day 2 and the date */
+LF.tdSplit=LF.tdSplit||{};
+const TDPARTS=g=>[...BTESTS[g].ks.map(k=>({k,n:`${BTESTS[k].emo} ${BTESTS[k].name}`})),{k:'fin',n:`🏃 Finishes ${BTESTS[g].half===1?'1–6':'7–12'}`}];
+function tdPartGroup(g,keep,name){const base=BTESTS[g],ks=base.ks.filter(k=>keep.includes(k)),fin=keep.includes('fin'),H=BTESTS.lay.L,hl=base.half===1?H.slice(0,6):H.slice(6);
+  const P=[...ks.map(k=>[BTESTS[k].no,BTESTS[k].L]),...(fin?[[3,hl]]:[])].sort((a,b)=>a[0]-b[0]);
+  return{name,emo:'🏁',half:fin?base.half:undefined,ks,min:ks.reduce((a,k)=>a+BTESTS[k].min,0)+(fin?20:0)+15,L:P.flatMap(x=>x[1])};}
+const _hoopTypesSPL=hoopTypes;hoopTypes=function(){_hoopTypesSPL();try{const Sp=LF.tdSplit||{};for(let i=0;i<20;i++)delete HOOP.S[SPID+300+i];
+  Object.values(HOOP.S).filter(s=>s&&s.special&&s.tday&&!String(s.special).endsWith('_2')).forEach(s=>{const c=Sp[s.special];const g0=s.special.startsWith('td')?(s.htest.split('_')[0]):s.htest;
+    if(!c||!c.parts||!c.parts.length||!BTESTS[g0]||!BTESTS[g0].ks){return;}const all=TDPARTS(g0).map(x=>x.k),p2=c.parts.filter(k=>all.includes(k)),p1=all.filter(k=>!p2.includes(k));if(!p2.length||!p1.length)return;
+    const g1=g0+'_1',g2=g0+'_2',nm=BTESTS[g0].name;Object.defineProperty(BTESTS,g1,{value:tdPartGroup(g0,p1,nm+' · day 1'),enumerable:false,configurable:true});Object.defineProperty(BTESTS,g2,{value:tdPartGroup(g0,p2,nm+' · day 2'),enumerable:false,configurable:true});
+    s.htest=g1;const d2=dOf(c.d2),st0=new Date(START[0],START[1],START[2]),k=Math.round((d2-st0)/864e5),id=SPID+300+Object.keys(Sp).indexOf(s.special);
+    HOOP.S[id]={...s,id,date:d2,baseDate:d2,tday:isoD(d2),htest:g2,special:s.special+'_2',week:Math.floor(k/7)+1,day:k+1,hw:Math.floor((d2-HSTART)/(7*864e5)),del:false,off:false,ex:[]};});}catch(e){console.warn('split',e);}};
+function tdSplitSheet(id){const s=HOOP.S[id];if(!s)return;const key=String(s.special).replace(/_2$/,''),g0=String(s.htest).split('_')[0],c=LF.tdSplit[key]||{parts:[],d2:isoAdd(isoD(s.date),1)},P=TDPARTS(g0);
+  TDSP={key,id,parts:[...(c.parts||[])],d2:c.d2};
+  $('sheet').innerHTML=`<div class="grab"></div><h2>✂️ Split the test into 2 days</h2><p class="muted" style="font-size:13px">Pick the tests you do on <b>day 2</b>. The rest stays on ${fmt(s.date)}.</p>
+   <div class="chips">${P.map(x=>`<button class="chip ${TDSP.parts.includes(x.k)?'on':''}" data-tdsp="${x.k}">${x.n}</button>`).join('')}</div>
+   <div class="timebox"><label class="erow">📅 Day 2<input type="date" id="tdsD2" value="${TDSP.d2}"></label></div>
+   <button class="btn main" style="width:100%;margin-top:12px" data-tdsave>✂️ Save the split</button>${LF.tdSplit[key]?`<button class="btn sec" style="width:100%;margin-top:8px" data-tdun>↺ Back to 1 day</button>`:''}<button class="btn sec" style="width:100%;margin-top:8px" data-close>Close</button>`;$('ov').classList.add('on');}
+let TDSP=null;
+document.addEventListener('click',e=>{const t=e.target;let b;
+  if(b=t.closest('[data-tdsplit]')){e.stopImmediatePropagation();tdSplitSheet(+b.dataset.tdsplit);return;}
+  if(b=t.closest('[data-tdsp]')){e.stopImmediatePropagation();const k=b.dataset.tdsp,i=TDSP.parts.indexOf(k);i>=0?TDSP.parts.splice(i,1):TDSP.parts.push(k);b.classList.toggle('on',i<0);return;}
+  if(t.closest('[data-tdsave]')){e.stopImmediatePropagation();const d2=$('tdsD2').value;const s=HOOP.S[TDSP.id],P=TDPARTS(String(s.htest).split('_')[0]);
+    if(!TDSP.parts.length||TDSP.parts.length>=P.length){toast('Pick some tests for day 2 (not all)');return;}if(!d2){toast('Pick the date of day 2');return;}
+    LF.tdSplit[TDSP.key]={parts:TDSP.parts,d2};saveLF();refresh();closeSheet();renderAll();try{if($('v-tlog').classList.contains('on'))renderTL();}catch(_){}toast(`✂️ Test split · day 2 on ${fmt(dOf(d2))}`);return;}
+  if(t.closest('[data-tdun]')){e.stopImmediatePropagation();delete LF.tdSplit[TDSP.key];saveLF();refresh();closeSheet();renderAll();try{if($('v-tlog').classList.contains('on'))renderTL();}catch(_){}toast('↺ The test is 1 day again');return;}},true);
+(()=>{const ST3=HOOP.sheetTop;HOOP.sheetTop=function(s){const h=ST3.call(this,s);return s.tday?h+`<button class="chip" style="margin:6px 0" data-tdsplit="${s.id}">✂️ Split the test into 2 days</button>`:h;};})();
+/* 🏁 a week with a test day: 1 training + the test = enough → no 3rd training next week */
+const _hoopTypesTW=hoopTypes;hoopTypes=function(){const S=ST.hoop,f0=S.force3,f3={...(f0||{})};
+  try{tdAct().forEach(x=>{const w=hWkOf(x.d);if(w<0||w>=HWEEKS-1||f3[w+1]!=null)return;const id=SPID+x.i;
+    const did=['done','part','sickdid'].includes(stOf(S,id))||(S.tests||[]).some(t=>hWkOf(t.d)===w&&Object.keys(t.r||{}).length);if(!did)return;
+    const B=HOOP_S.slice(w*3,w*3+2).filter(x=>!x.del&&!x.off);if(B.filter(hMissed).length<=1)f3[w+1]=false;});}catch(e){console.warn('tw',e);}
+  S.force3=f3;try{_hoopTypesTW();}finally{S.force3=f0;}};
+/* ================= ⏱ shorter normal trainings (you picked 1 2 4 6 7 9 14 15 18) ================= */
+const SHORT0=new Date(2026,11,10);
+(()=>{try{const XT=new Map();Object.values(HW).forEach(w=>{if(w.mins)Object.keys(w.mins).forEach(v=>{if(Array.isArray(w[v]))XT.set(w,{...(XT.get(w)||{}),[v]:w.mins[v]-w[v].reduce((a,d)=>a+(+d.min||0),0)});});});
+  const ed=(n,o)=>Object.values(HW).forEach(w=>Object.keys(w).forEach(v=>{if(Array.isArray(w[v]))w[v].forEach(d=>{if(d&&d.n===n)Object.assign(d,o);});}));
+  ed('Warm up',{big:'3',min:3,txt:'1 easy lap, leg swings + arm circles, 1 minute of easy dribbling with both hands, a few close shots.'});
+  ed('Catch & shoot mid-range',{big:'5 × 3',min:8,goal:15,txt:'Toss the ball out with backspin, hop or 1-2 step into the catch, square up, shoot. 5 spots around the key, 3 makes each.'});
+  ed('🔗 Superset: threes → free throws',{big:'3',min:11,tries:[9,6],txt:'Each round: 3 threes, then straight to the line for 2 free throws. 3 rounds. Tired legs = game shooting.'});
+  ed('Drive & decide',{big:'6',min:5,tries:[3,3],txt:'Drive hard. Big gap → layup. Help comes → stop and pull up. Decide fast. 6 drives.'});
+  ed('Sprint → mid-range pull-up',{big:'10',min:8,tries:10,txt:'Sprint from the baseline to half court and back, 1 dribble, pull-up from mid-range. 10 times.'});
+  ed('Right-hand finishing — pick one',{big:'8',unit:'minutes',min:8,tries:10,txt:'8 minutes: 1-on-1 where you can only finish with the right hand — OR 🔗 ×2 rounds: slide across the lane and back 3 times → 5 right-hand layups.'});
+  XT.forEach((x,w)=>Object.keys(x).forEach(v=>{w.mins[v]=w[v].reduce((a,d)=>a+(+d.min||0),0)+x[v];}));
+  const ez=(k,a)=>{if(!EZ[k])return;EZ[k]=a;const o=HHOW[k];HHOW[k]=[[...a[1].split('|'),'✍️ '+a[2],'💡 '+a[3]],o?o[1]:[]];};
+  ez('Warm up',['Get your body warm — 3 minutes.','1 easy lap|Leg swings + arm circles|1 minute of easy dribbling, both hands|A few easy shots close to the rim','Nothing to write — just tap Done.','Don\'t go fast yet — you just want to feel warm.']);
+  ez('Catch & shoot mid-range',['Catch the ball and shoot right away, like in a game.','Spin the ball out in front of you so it bounces back|Catch it with a little hop, feet facing the rim|Shoot right away|5 spots around the key — make 3 on each','Write made / shot (like 15 / 24).','Be ready BEFORE the catch: knees bent, hands up.']);
+  ez('🔗 Superset: threes → free throws',['Threes, then free throws when you are tired — like a game.','Shoot 3 threes|Go straight to the free-throw line — shoot 2|That is 1 round — do 3 rounds','Write made / shot for threes and for free throws.','Take one deep breath before every free throw.']);
+  ez('Drive & decide',['Drive and decide fast: layup or stop and shoot.','Drive hard at the rim|Big space → layup|"Help" comes (imagine or a friend) → stop and shoot|6 drives','Write made / tried.','Decide BEFORE you reach the paint.']);
+  ez('Sprint → mid-range pull-up',['Sprint, then 1 dribble and a jump shot.','Sprint from the baseline to half court and back|1 dribble|Stop and shoot from mid-range|10 times','Write made / shot.','Stop on 2 feet before you shoot.']);
+  ez('Right-hand finishing — pick one',['Finish with your right hand only — 8 minutes.','Option A: 8 minutes 1-on-1 with a friend — you can only score with the right hand|Option B: slide across the lane and back 3 times → 5 right-hand layups (2 rounds)','Write made / tried.','Even if it\'s hard, keep the right hand.']);}catch(e){console.warn('short',e);}})();
+/* 9 · no "Attack from the wing" any more (from Dec 10 — old days stay as they were) */
+const noWing=(s,L)=>{try{if(s&&s.date>=SHORT0&&!s.tday&&L.some(d=>d.n==='Attack from the wing'))return L.filter(d=>d.n!=='Attack from the wing');}catch(e){}return L;};
+const _hDrillsSH=hDrills;hDrills=function(s){return noWing(s,_hDrillsSH(s));};const _hFullSH=hFull;hFull=function(s){return noWing(s,_hFullSH(s));};
+/* 2 · rest timers 60 s → 40 s (not on tests) · 4 · ⏱ short version by itself on a school day with team practice */
+(()=>{const STP=HOOP.steps;HOOP.steps=function(s){const out=STP.call(this,s);try{if(!s.htest&&!s.tday&&s.date>=SHORT0)out.forEach(st=>{if(st.type==='rest'&&st.secs>=40)st.secs=st.secs>=60?Math.round(st.secs*2/3/5)*5:st.secs-10;});}catch(e){}return out;};})();
+function hBusyDay(d){try{const dw=d.getDay();return dw<=4&&!arHoliday(d)&&teamOn(d).some(t=>t.type==='practice');}catch(e){return false;}}
+const _hOptSC=hOpt;hOpt=function(s){const o=_hOptSC(s);try{const w=HW[s.type];if(!w||!w.B||o==='S'||s.htest||s.tday||s.date<SHORT0||(ST.hoop.opt||{})[s.id])return o;if(hBusyDay(s.date)&&w.S)return 'S';}catch(e){}return o;};
+/* ================= 👥 with a friend: ~2× the time ================= */
+LF.friend=LF.friend||{};const isFr=(k,id)=>!!LF.friend[k+':'+id];
+const _hMinFR=hMin;hMin=function(s){const m=_hMinFR(s);return s&&isFr('hoop',s.id)?Math.round(m*1.8):m;};
+const _sesKcalFR=sesKcal;sesKcal=function(plan,s,kg){const r=_sesKcalFR(plan,s,kg);if(plan.key!=='hoop'&&r&&isFr(plan.key,s.id)){r.min=Math.round(r.min*1.8);r.kc*=1.5;}return r;};
+const frChip=(k,id)=>`<button class="chip ${isFr(k,id)?'on':''}" data-friend="${k}|${id}" style="margin:2px 0 8px">👥 ${isFr(k,id)?'With a friend · ~2× time':'I\'m doing it with a friend'}</button>`;
+const _openSheetFR=openSheet;openSheet=function(id){_openSheetFR(id);try{const h=$('sheet').querySelector('h2');if(h&&!$('sheet').querySelector('[data-friend]'))h.insertAdjacentHTML('afterend',frChip(P().key,id));}catch(e){}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-friend]');if(!b)return;e.stopImmediatePropagation();const[k,id]=b.dataset.friend.split('|'),key=k+':'+id;
+  if(LF.friend[key])delete LF.friend[key];else LF.friend[key]=1;saveLF();try{MUTC={};}catch(_){}renderAll();if(P().key===k&&sheetId===+id)openSheet(+id);toast(LF.friend[key]?'👥 With a friend — about 2× the time':'Alone again');},true);
+/* ================= 🔁 Redo / 🚫 No redo — every plan ================= */
+const isPrepS=s=>s&&(s.kind==='prep'||(s.extra&&s.phase==='prep'));
+function rdoInfo(key,id){const S=ST[key];if((S.noRedo||{})[id]===2)return '✅ Covered by the extra prep week';if((S.noRedo||{})[id])return '🚫 No redo for this one';if(key==='hoop')return '🔁 It comes back as your next Hoops training';
+  const x=(S.extras||[]).find(x=>!x.del&&x.makeupOf===id);return x?`🔁 Redo on ${fmt(dOf(x.date))}`:'';}
+const rdoRow=(key,id)=>{const S=ST[key],no=(S.noRedo||{})[id]===1,inf=rdoInfo(key,id),yes=!no&&!!inf;
+  return `<div class="rdorow"><button class="chip ${yes?'on':''}" data-rdo="${key}|${id}|y">🔁 Redo it</button><button class="chip ${no?'on':''}" data-rdo="${key}|${id}|n">🚫 No redo</button>${inf?`<small class="muted">${inf}</small>`:''}</div>`;};
+/* pull-up prep: a redo always goes BEFORE the full training — the full plan moves 1 training later */
+function pullShiftOne(from){const S=ST.pull;S.dateOv=S.dateOv||{};const L=PULL.A.filter(s=>!s.extra&&s.date>=from&&!stOf(S,s.id)).sort((a,b)=>a.date-b.date);if(!L.length)return;
+  const D=L.map(s=>new Date(s.date)),n=D.length,last=n>=2?new Date(D[n-1].getTime()+(D[n-1]-D[n-2])):new Date(D[n-1].getTime()+2*864e5);
+  L.forEach((s,i)=>{S.dateOv[s.id]=isoD(i<n-1?D[i+1]:last);});}
+function prepRedo(s){const S=ST.pull,t=new Date();t.setHours(0,0,0,0);const tm=new Date(t);tm.setDate(t.getDate()+1);
+  (S.extras||[]).forEach(x=>{if(x.makeupOf===s.id&&x.auto&&!x.del&&!stOf(S,PULL.base+S.extras.indexOf(x)))x.del=true;});
+  const m=PULL.A.filter(x=>!x.extra&&x.kind!=='prep'&&x.date>=tm&&!stOf(S,x.id)).sort((a,b)=>a.date-b.date)[0];
+  let d=m?new Date(m.date):null;if(!d){d=new Date(tm);}
+  const list=JSON.parse(JSON.stringify(customFor(PULL,s)||normList(PULL,s)));if(m)pullShiftOne(d);
+  S.extras.push({date:isoD(d),title:`🔁 Redo · ${s.extra?String(s.title||'Prep day').replace(/^🔁 Redo · /,''):'Prep day '+s.day}`,phase:'prep',makeupOf:s.id,prepRedo:1,list});refresh();return d;}
+function rdoYes(key,id){const plan=PLANS[key],S=ST[key];if(S.noRedo)delete S.noRedo[id];
+  if(key==='hoop'){refresh();save();return '🔁 It comes back as your next Hoops training';}
+  const s=plan.S[id];if(!s)return '';const o=s.extra&&s.makeupOf!=null&&!isPrepS(s)?s.makeupOf:id;
+  const have=(S.extras||[]).find(x=>!x.del&&x.makeupOf===o);if(have)return `🔁 Redo on ${fmt(dOf(have.date))}`;
+  if(key==='pull'&&isPrepS(s)){const d=prepRedo(s);save();return `🔁 Prep redo on ${fmt(d)} — the full plan moves 1 training later`;}
+  const so=plan.S[o],t=new Date();t.setHours(0,0,0,0);const from=new Date(t);from.setDate(t.getDate()+1);
+  let d=null;try{d=arFind(plan,from,arWeekUse());}catch(e){}
+  if(!d)for(let k=0;k<28&&!d;k++){const x=new Date(from);x.setDate(from.getDate()+k);if(x.getDay()!==3&&!plan.A.some(z=>isoD(z.date)===isoD(x)))d=x;}
+  if(!d)return '😕 No free day found in the next 4 weeks';const iso=isoD(d);let tt='17:00';try{tt=arSlot(plan,d)||timeOpts(plan,{date:d})[0];}catch(e){}
+  S.extras=S.extras||[];S.times=S.times||{};S.extras.push({date:iso,ad:iso,at:tt,title:`Redo · Day ${so.day}`,phase:'redo',makeupOf:o,auto:true,mine:1,list:JSON.parse(JSON.stringify(customFor(plan,so)||normList(plan,so)))});
+  S.times[plan.base+S.extras.length-1]=tt;refresh();save();return `🔁 Redo on ${fmt(d)}`;}
+function rdoNo(key,id){const plan=PLANS[key],S=ST[key];S.noRedo=S.noRedo||{};S.noRedo[id]=1;
+  (S.extras||[]).forEach((x,i)=>{if(!x.del&&x.makeupOf===id&&!stOf(S,plan.base+i)){x.del=true;if(x.prepRedo){}}});refresh();save();return '🚫 OK — no redo for this one';}
+const _didBoxRD=didBox;didBox=function(key,id){const h=_didBoxRD(key,id);try{const k=stOf(ST[key],id);if(!['skip','sick','part'].includes(k)||!PLANS[key])return h;return h.replace(/<\/div>\s*$/,rdoRow(key,id)+'</div>');}catch(e){return h;}};
+const _missCardRD=missCard;missCard=function(){let h=_missCardRD();try{h=h.replace(/(data-mq="([a-z]+)\|(\d+)\|w:other">[^<]*<\/button><\/div>)/g,(m,a,k,id)=>a+rdoRow(k,+id));}catch(e){}return h;};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rdo]');if(!b)return;e.stopImmediatePropagation();const[k,id,a]=b.dataset.rdo.split('|');
+  const msg=a==='y'?rdoYes(k,+id):rdoNo(k,+id);renderAll();try{if($('sheet').querySelector('[data-rdo]')&&P().key===k&&sheetId===+id)openSheet(+id);}catch(_){}try{if($('v-tlog').classList.contains('on'))renderTL();}catch(_){}if(msg)toast(msg);},true);
+/* hoops: "No redo" = not repeated and no 3rd training for it */
+const _hMissedNR=hMissed;hMissed=function(s){if(s&&(ST.hoop.noRedo||{})[s.id])return false;return _hMissedNR(s);};
+/* auto redo: never for "No redo" days; missed pull-up PREP days go before the full plan */
+const _autoRedoNR=autoRedo;autoRedo=function(){if(!LF.ar||LF.ar.on===false)return _autoRedoNR();let n=0;
+  try{const S=ST.pull,t=new Date();t.setHours(0,0,0,0);if(S.prepX1){const have=new Set((S.extras||[]).map((x,i)=>({x,i})).filter(({x,i})=>!x.del&&x.makeupOf!=null&&(!x.auto||stOf(S,PULL.base+i))).map(({x})=>x.makeupOf));
+    PULL.A.filter(s=>isPrepS(s)&&s.date<t&&isoD(s.date)>=S.prepX1&&(!stOf(S,s.id)||AR_NOT.includes(stOf(S,s.id)))&&!(S.noRedo||{})[s.id]&&!have.has(s.id)).forEach(s=>{prepRedo(s);n++;});}}catch(e){console.warn('prepar',e);}
+  const tmp=[];ARP.forEach(k=>{const S=ST[k];Object.keys(S.noRedo||{}).forEach(id=>{const v=S.done[id];if(!v||(v!==true&&AR_NOT.includes(v))){tmp.push([k,id,v]);S.done[id]='done';}});});
+  try{n+=_autoRedoNR()||0;}finally{tmp.forEach(([k,id,v])=>{if(v===undefined)delete ST[k].done[id];else ST[k].done[id]=v;});if(tmp.length||n)save();}return n;};
+/* ================= 💪 pull-ups: 1 more prep week from now (you still can't do a pull-up) — the full plan moves 1 week later ================= */
+function prepX(){const S=ST.pull;if(S.prepX1||PROF)return false;try{const t0=new Date();t0.setHours(0,0,0,0);
+  const L=PULL.A.filter(s=>!s.extra&&s.date>=t0&&!stOf(S,s.id)).sort((a,b)=>a.date-b.date);if(!L.length){S.prepX1=1;save();return false;}
+  const end=new Date(t0);end.setDate(end.getDate()+7);const slots=L.filter(s=>s.date<end).map(s=>new Date(s.date));
+  S.dateOv=S.dateOv||{};L.forEach(s=>{const d=new Date(s.date);d.setDate(d.getDate()+7);S.dateOv[s.id]=isoD(d);});
+  S.noRedo=S.noRedo||{};const madeUp=new Set((S.extras||[]).map((x,i)=>({x,i})).filter(({x,i})=>!x.del&&x.makeupOf!=null&&stOf(S,PULL.base+i)).map(({x})=>x.makeupOf));
+  PULL.A.filter(s=>!s.extra&&s.kind==='prep'&&s.date<t0&&(!stOf(S,s.id)||AR_NOT.includes(stOf(S,s.id)))&&!madeUp.has(s.id)).forEach(s=>{S.noRedo[s.id]=2;});
+  (S.extras||[]).forEach((x,i)=>{if(!x.del&&x.auto&&x.date>=isoD(t0)&&!stOf(S,PULL.base+i))x.del=true;});
+  const n=slots.length,P=PREP.slice(Math.max(0,PREP.length-n));S.extras=S.extras||[];
+  slots.forEach((d,j)=>{const p=P[j]||PREP[PREP.length-1],list=normList(PULL,{kind:'prep',p});if(p.test)list.unshift({n:`Test: ${p.test} pull-ups in a row`,sets:['MAX'],u:'reps',rest:120,tip:'Fresh and focused. Write how many you got in a row.'});
+    S.extras.push({date:isoD(d),title:p.test?`💪 Extra prep week · test (${p.test} pull-ups)`:`💪 Extra prep week · day ${j+1} of ${n}`,phase:'prep',prepX:1,list});});
+  S.prepX1=isoD(t0);refresh();save();setTimeout(()=>toast(`💪 1 more prep week added · the full pull-up plan starts ${fmt(L[0].date)} → ${fmt(dOf(S.dateOv[L[0].id]))}`),1500);return true;}catch(e){console.warn('prepX',e);}return false;}
+setTimeout(()=>{try{if(prepX())renderAll();}catch(e){console.warn(e);}},0);
+/* ================= 🎹 piano: 4 a week (2 lessons + 2 songs), no set days — tap "🎹 Piano today" · 🔄 switch lesson ↔ song (piano + guitar) ================= */
+(()=>{const M=MU();if(!M||!M.start||M.pFree1)return;try{const old={...MI.p.def},t=new Date();t.setHours(0,0,0,0);const cw=muWk(t);
+  for(const x=dOf(muWk(dOf(M.start)));isoD(x)<=cw;x.setDate(x.getDate()+7)){const wk=isoD(x),k='p|'+wk,L=M.wk2[k]||{s:{...old},mv:0};
+    if(wk===cw)Object.keys(L.s).forEach(w=>{const d=new Date(x);d.setDate(x.getDate()+(+w));if(d>=t&&!M.done['p|'+isoD(d)])delete L.s[w];});M.wk2[k]=L;}
+  M.pFree1=isoD(t);saveLF();}catch(e){console.warn('pfree',e);}})();
+if(MU()&&MU().pFree1)MI.p.def={};
+function pWeek(t){const wk=muWk(t),L=muLay('p',wk),v=Object.values(L.s);return{L,wk,les:v.filter(x=>x==='lesson').length,song:v.filter(x=>x==='song').length};}
+function pNow(){const t=new Date();t.setHours(0,0,0,0);const M=MU(),W=pWeek(t),w=t.getDay();if(W.L.s[w]){MUS=['p',isoD(t)];muSheet();return;}
+  if(W.les+W.song>=4){toast('🎹 All 4 piano sessions are done this week 🎉');return;}
+  const L=JSON.parse(JSON.stringify(W.L));L.s[w]=W.les<2?'lesson':'song';M.wk2['p|'+W.wk]=L;MUTC={};saveLF();renderMusic();try{renderHome();}catch(e){}MUS=['p',isoD(t)];muSheet();}
+const _renderMusicPN=renderMusic;renderMusic=function(){_renderMusicPN();try{const v=$('v-music'),t=new Date();t.setHours(0,0,0,0);const W=pWeek(t);
+  const ip=v.querySelector('.pgintro');if(ip)ip.textContent='🎹 Piano 4 times a week — whenever you want: tap 🎹 Piano today. 🎸 Guitar 5 days. 2 of each are real lessons, the rest you practice a song.';
+  const h=v.querySelector('.tday h3');const has=!!W.L.s[t.getDay()];
+  if(h)h.insertAdjacentHTML('afterend',`<button class="btn ${has?'sec':'main'} pnow" data-pnow>🎹 ${has?'Open today\'s piano':'Piano today'} <small>· this week: 📘 ${W.les}/2 · ♪ ${W.song}/2</small></button>`);
+  v.querySelectorAll('.card .muted').forEach(m=>{if(/^0 days a week · 2 are/.test(m.textContent))m.innerHTML=m.innerHTML.replace(/^0 days a week/,'4 a week, whenever you want');});}catch(e){console.warn('pnow',e);}};
+const _muSheetSW=muSheet;muSheet=function(){_muSheetSW();try{const[i,iso]=MUS,it=muItem(i,dOf(iso));if(!it||it.kind==='basic')return;const r=$('sheet').querySelector('[data-mudone]');if(!r)return;
+  r.closest('.row2').insertAdjacentHTML('beforebegin',`<div class="row2" style="margin-top:10px"><button class="btn sec" data-muswap>🔄 Make it a ${it.kind==='lesson'?'♪ song':'📘 lesson'}</button>${i==='p'&&!it.done?'<button class="btn sec" data-punday>✕ Not today</button>':''}</div>`);}catch(e){console.warn('muswap',e);}};
+document.addEventListener('click',e=>{const t=e.target;let b;
+  if(t.closest('[data-pnow]')){e.stopImmediatePropagation();pNow();return;}
+  if(t.closest('[data-muswap]')&&MUS){e.stopImmediatePropagation();const[i,iso]=MUS,d=dOf(iso),wk=muWk(d),L=JSON.parse(JSON.stringify(muLay(i,wk))),w=d.getDay();if(!L.s[w])return;
+    L.s[w]=L.s[w]==='lesson'?'song':'lesson';MU().wk2[i+'|'+wk]=L;MUTC={};saveLF();muSheet();renderMusic();toast(L.s[w]==='lesson'?'📘 Now a lesson':'♪ Now a song');return;}
+  if(t.closest('[data-punday]')&&MUS){e.stopImmediatePropagation();const[i,iso]=MUS,d=dOf(iso),wk=muWk(d),L=JSON.parse(JSON.stringify(muLay('p',wk)));delete L.s[d.getDay()];MU().wk2['p|'+wk]=L;MUTC={};MUS=null;saveLF();closeSheet();renderMusic();try{renderHome();}catch(_){}toast('OK — no piano today');return;}},true);
 
 /* ================= HEBREW (עברית) ================= */
 // Exact texts
@@ -10302,6 +10546,10 @@ const _handStatsEU=handStats;handStats=function(keep){const o=_handStatsEU(keep)
  [[/^☁️ saved online · last (.+)$/,'☁️ נשמר באינטרנט · אחרון $1','☁️ محفوظ على الإنترنت · آخر مرة $1']].forEach(([rx,he,ar])=>{HE_RX.unshift([rx,he]);AR_RX.unshift([rx,ar]);});})();
 
 (()=>{const X=[
+['🎯 → 🏃 → 🔥 → ⚡ → 🎮 → 💪 → 🎯 → ⚡ → 🔥 → 💪 → 🎮 → 🏃 → again. Always easy → hard → easy → hard.','🎯 → 🏃 → 🔥 → ⚡ → 🎮 → 💪 → 🎯 → ⚡ → 🔥 → 💪 → 🎮 → 🏃 → שוב. תמיד קל → קשה → קל → קשה.','🎯 → 🏃 → 🔥 → ⚡ → 🎮 → 💪 → 🎯 → ⚡ → 🔥 → 💪 → 🎮 → 🏃 → من جديد. دائمًا سهل ← صعب ← سهل ← صعب.'],
+['The 6:','ה-6:','الستة:'],['🎯 Shooting · 🏃 Dribble & Finishing · 🔥 Game Shots · ⚡ Game Speed · 💪 Weak Hand + Defense · 🎮 Clutch Boss.','🎯 קליעה · 🏃 כדרור וסיומים · 🔥 זריקות משחק · ⚡ מהירות משחק · 💪 יד חלשה + הגנה · 🎮 בוס רגעי הכרעה.','🎯 التصويب · 🏃 المراوغة والإنهاء · 🔥 رميات المباراة · ⚡ سرعة المباراة · 💪 اليد الضعيفة + الدفاع · 🎮 زعيم اللحظات الحاسمة.'],
+['Lab days:','ימי מעבדה:','أيام المختبر:'],["On Fridays you get a small lab: 🎩 Creative finishes · 🌀 Signature move · 🧱 Passing · 🦶 Body control. It doesn't change the loop, and you can turn it into a full workout.",'בימי שישי יש מעבדה קטנה: 🎩 סיומים יצירתיים · 🌀 מהלך חתימה · 🧱 מסירות · 🦶 שליטה בגוף. זה לא משנה את הסדר, ואפשר להפוך אותה לאימון מלא.','أيام الجمعة لديك مختبر صغير: 🎩 إنهاءات إبداعية · 🌀 حركة مميزة · 🧱 التمرير · 🦶 التحكم بالجسم. لا يغيّر الترتيب، ويمكنك تحويله إلى تمرين كامل.'],
+['The order can move:','הסדר יכול לזוז:','الترتيب قد يتغيّر:'],['The day before a game is always light (🎯 or 🎮, short). No ⚡ the day after Friday gym. A missed workout comes next. So your real days can be a bit different from the loop — the Plan tab always shows the right one.','יום לפני משחק תמיד קל (🎯 או 🎮, קצר). אין ⚡ יום אחרי חדר כושר בשישי. אימון שפספסת בא הבא בתור. אז הימים האמיתיים שלך יכולים להיות קצת שונים מהסדר — לשונית התוכנית תמיד מראה את הנכון.','اليوم الذي يسبق المباراة خفيف دائمًا (🎯 أو 🎮، قصير). لا ⚡ في اليوم التالي لصالة الجمعة. التمرين الفائت يأتي بعده. لذا قد تختلف أيامك الحقيقية قليلًا عن الترتيب — تبويب الخطة يعرض دائمًا الصحيح.'],
 ['📱 My devices','📱 המכשירים שלי','📱 أجهزتي'],['🧾 New recovery code','🧾 קוד שחזור חדש','🧾 رمز استعادة جديد'],['🧾 Make a recovery code','🧾 ליצור קוד שחזור','🧾 أنشئ رمز استعادة'],['👥 Friends','👥 חברים','👥 الأصدقاء'],['📷 Photos online','📷 תמונות אונליין','📷 الصور أونلاين'],
 ['⚙️ My app setup','⚙️ ההגדרות שלי באפליקציה','⚙️ إعدادات تطبيقي'],['✨ Set up the app for me','✨ להתאים את האפליקציה אליי','✨ جهّز التطبيق لي'],['My app setup','ההגדרות שלי באפליקציה','إعدادات تطبيقي'],
 ['Save your recovery code','שמור את קוד השחזור','احفظ رمز الاستعادة'],['If you forget your code, this gets you back in. Screenshot it or write it down — you only see it now.','אם תשכח את הקוד, זה יחזיר אותך פנימה. צלם מסך או רשום — רואים אותו רק עכשיו.','إذا نسيت رمزك، هذا يعيدك. التقط صورة للشاشة أو اكتبه — تراه الآن فقط.'],
@@ -10387,6 +10635,15 @@ const _handStatsEU=handStats;handStats=function(keep){const o=_handStatsEU(keep)
 (()=>{try{if(!PROF||PROF.sex!=='f')return;const W=[['אתה','את'],['לחץ','לחצי'],['בחר','בחרי'],['כתוב','כתבי'],['הקלד','הקלידי'],['הוסף','הוסיפי'],['נסה','נסי'],['תנסה','תנסי'],['בוא','בואי'],['קום','קומי'],['התחל','התחילי'],['תתחיל','תתחילי'],['המשך','המשיכי'],['תמשיך','תמשיכי'],['תעשה','תעשי'],['עשה','עשי'],['תשתה','תשתי'],['שתה','שתי'],['תאכל','תאכלי'],['תישן','תישני'],['תזכור','תזכרי'],['זכור','זכרי'],['תרגיש','תרגישי'],['מרגיש','מרגישה'],['מוכן','מוכנה'],['עייף','עייפה'],['רעב','רעבה'],['יכול','יכולה'],['צריך','צריכה'],['מתאמן','מתאמנת'],['תתאמן','תתאמני'],['התאמן','התאמני'],['אלוף','אלופה'],['גיבור','גיבורה'],['שמור','שמרי'],['בדוק','בדקי'],['תבדוק','תבדקי'],['פתח','פתחי'],['שלח','שלחי'],['העתק','העתיקי'],['הדבק','הדביקי'],['תן','תני'],['קח','קחי'],['תלך','תלכי'],['חזור','חזרי'],['תחזור','תחזרי'],['תנוח','תנוחי'],['נוח','נוחי'],['בן כמה','בת כמה'],['תשכח','תשכחי'],['תוסיף','תוסיפי'],['תכתוב','תכתבי'],['תבחר','תבחרי'],['תלחץ','תלחצי'],['תקום','תקומי'],['תשמור','תשמרי'],['גאה בך','גאה בך'],['ספר לי','ספרי לי']];
   const H='\u05D0-\u05EA',RX=W.map(([m,f])=>[new RegExp('(^|[^'+H+'])'+m+'(?=$|[^'+H+'])','g'),'$1'+f]);const fx=s=>typeof s==='string'?RX.reduce((a,[r,f])=>a.replace(r,f),s):s;
   Object.keys(HE).forEach(k=>{HE[k]=fx(HE[k]);});HE_RX.forEach(x=>{if(typeof x[1]==='string')x[1]=fx(x[1]);});}catch(e){console.warn('heF',e);}})();
+
+(()=>{const X=[["👥 I'm doing it with a friend",'👥 אני מתאמן עם חבר','👥 أتمرّن مع صديق'],['👥 With a friend · ~2× time','👥 עם חבר · בערך פי 2 זמן','👥 مع صديق · ضعف الوقت تقريبًا'],
+['🔁 Redo it','🔁 להשלים','🔁 أعِده'],['🚫 No redo','🚫 בלי השלמה','🚫 بدون تعويض'],['🔁 It comes back as your next Hoops training','🔁 הוא חוזר כאימון הכדורסל הבא שלך','🔁 يعود كتمرين السلة التالي'],
+['🚫 No redo for this one','🚫 בלי השלמה לזה','🚫 بدون تعويض لهذا'],['✅ Covered by the extra prep week','✅ מכוסה בשבוע ההכנה הנוסף','✅ يغطيه أسبوع التحضير الإضافي'],
+['✂️ Split into 2 days','✂️ לפצל ל-2 ימים','✂️ قسّمه إلى يومين'],['✂️ Split the test into 2 days','✂️ לפצל את המבחן ל-2 ימים','✂️ قسّم الاختبار إلى يومين'],['✂️ Save the split','✂️ לשמור את הפיצול','✂️ احفظ التقسيم'],['↺ Back to 1 day','↺ חזרה ליום אחד','↺ العودة إلى يوم واحد'],['📅 Day 2','📅 יום 2','📅 اليوم 2'],
+['✍️ Fill in each spot / set after you do it. The total saves by itself into your test records.','✍️ מלא כל נקודה / סט אחרי שעשית. הסכום נשמר לבד בתוצאות המבחנים.','✍️ املأ كل نقطة / مجموعة بعد أن تنتهي. المجموع يُحفظ تلقائيًا في نتائج الاختبارات.'],
+['🎹 Piano 4 times a week — whenever you want: tap 🎹 Piano today. 🎸 Guitar 5 days. 2 of each are real lessons, the rest you practice a song.','🎹 פסנתר 4 פעמים בשבוע — מתי שתרצה: לחץ 🎹 פסנתר היום. 🎸 גיטרה 5 ימים. 2 מכל אחד הם שיעורים אמיתיים, בשאר מתרגלים שיר.','🎹 البيانو 4 مرات في الأسبوع — متى شئت: اضغط 🎹 بيانو اليوم. 🎸 الغيتار 5 أيام. 2 من كل منهما دروس حقيقية، والباقي تتدرّب على أغنية.'],
+['✕ Not today','✕ לא היום','✕ ليس اليوم']];
+X.forEach(([e,h,a])=>{if(HE[e]==null)HE[e]=h;if(AR&&AR[e]==null)AR[e]=a;});})();
 
 if(LANG!=='en'){trNode(document.body);document.addEventListener('DOMContentLoaded',()=>trNode(document.body));}
 
