@@ -10122,6 +10122,22 @@ document.addEventListener('click',e=>{const t=e.target;let b;
   if(t.closest('[data-muswap]')&&MUS){e.stopImmediatePropagation();const[i,iso]=MUS,d=dOf(iso),wk=muWk(d),L=JSON.parse(JSON.stringify(muLay(i,wk))),w=d.getDay();if(!L.s[w])return;
     L.s[w]=L.s[w]==='lesson'?'song':'lesson';MU().wk2[i+'|'+wk]=L;MUTC={};saveLF();muSheet();renderMusic();toast(L.s[w]==='lesson'?'📘 Now a lesson':'♪ Now a song');return;}
   if(t.closest('[data-punday]')&&MUS){e.stopImmediatePropagation();const[i,iso]=MUS,d=dOf(iso),wk=muWk(d),L=JSON.parse(JSON.stringify(muLay('p',wk)));delete L.s[d.getDay()];MU().wk2['p|'+wk]=L;MUTC={};MUS=null;saveLF();closeSheet();renderMusic();try{renderHome();}catch(_){}toast('OK — no piano today');return;}},true);
+/* ================= fix: moving a test day (and day 2 of a split test) ================= */
+const tdBase=k=>String(k).replace(/_2$/,'');
+function tdMoveTo(s,iso){if(!s||!s.special||!/^\d{4}-\d{2}-\d{2}$/.test(iso))return false;const k=s.special;
+  if(/_2$/.test(k)){const c=LF.tdSplit[tdBase(k)];if(!c)return false;const d1=HOOP.A.find(x=>x.special===tdBase(k));if(d1&&iso<isoD(d1.date)){toast('Day 2 has to be on or after day 1');return true;}c.d2=iso;}
+  else{LF.spMove=LF.spMove||{};if(iso===s.spPlan)delete LF.spMove[k];else LF.spMove[k]=iso;const c=LF.tdSplit[k];if(c&&c.d2<iso)c.d2=iso;}
+  saveLF();refresh();save();renderAll();const n=HOOP.A.find(x=>x.special===k);if(n){cur='hoop';openSheet(n.id);}toast('📅 Moved to '+fmt(dOf(iso)));return true;}
+document.addEventListener('click',e=>{const t=e.target;let b;if(cur!=='hoop')return;
+  if(b=t.closest('[data-spmove]')){const s=HOOP.A.find(x=>x.special===b.dataset.spmove),v=$('spD')&&$('spD').value;if(!s||!v)return;
+    if(!/_2$/.test(s.special)&&Math.abs((dOf(v)-dOf(s.spPlan))/864e5)>10){e.stopImmediatePropagation();toast('Only up to 10 days earlier or later');return;}e.stopImmediatePropagation();tdMoveTo(s,v);return;}
+  if(b=t.closest('[data-movego]')){const s=HOOP.S[sheetId];if(s&&s.special){e.stopImmediatePropagation();tdMoveTo(s,b.dataset.movego);}}},true);
+const _openSheetTD2=openSheet;openSheet=function(id){_openSheetTD2(id);try{if(cur!=='hoop')return;const s=HOOP.S[id],sh=$('sheet');if(!s||!s.tday)return;
+  if(/_2$/.test(s.special)){const d1=HOOP.A.find(x=>x.special===tdBase(s.special)),i=$('spD');if(i&&d1){i.min=isoD(d1.date);const mx=new Date(d1.date);mx.setDate(mx.getDate()+21);i.max=isoD(mx);}
+    const n=sh.querySelector('.tdnote');if(n&&n.firstChild&&n.firstChild.nodeType===3)n.firstChild.textContent='✂️ Day 2 of your split test. Pick any day after day 1.';}
+  const r=sh.querySelector('.result');if(r)r.innerHTML=r.innerHTML.replace(/ · day (\d) day<\/b>/,' · day $1</b>').replace(/ day<\/b>/,'</b>');
+  const bs=sh.querySelector('.bigsets');if(bs){const m=bs.nextElementSibling;if(m&&/~\d+ min/.test(m.textContent))m.textContent=`~${hMin(s)} min`;bs.remove();}
+  const hs=sh.querySelector('.hswap');if(hs)hs.remove();}catch(e){console.warn('td2',e);}};
 
 /* ================= HEBREW (עברית) ================= */
 // Exact texts
