@@ -56,6 +56,9 @@ async function api(req,env,path){const db=env.DB;if(!db)return J({error:'no data
     const v=await db.prepare('SELECT v,at FROM views WHERE uid=?').bind(sh.uid).first();const us=await db.prepare('SELECT name,emoji,color FROM users WHERE id=?').bind(sh.uid).first();if(!us)return J({error:'This link does not work anymore'},404);
     return J({user:us,at:v?v.at:0,view:v?JSON.parse(v.v):null});}
   const u=await me(req,db);if(!u)return J({error:'Log in again'},401);
+  if(path==='/api/me/delete'&&m==='POST'){const first=await db.prepare('SELECT id FROM users ORDER BY created LIMIT 1').first();if(first&&first.id===u.id)return J({error:'Account 1 can never be removed'},403);
+    if(!okCode(b.code)||await hashCode(b.code,u.salt)!==u.hash)return J({error:'Wrong code'},401);const id=u.id;
+    await db.batch([db.prepare('DELETE FROM users WHERE id=?').bind(id),db.prepare('DELETE FROM sessions WHERE uid=?').bind(id),db.prepare('DELETE FROM data WHERE uid=?').bind(id),db.prepare('DELETE FROM pub WHERE uid=?').bind(id),db.prepare('DELETE FROM photos WHERE uid=?').bind(id),db.prepare('DELETE FROM shares WHERE uid=?').bind(id),db.prepare('DELETE FROM views WHERE uid=?').bind(id),db.prepare('DELETE FROM plans WHERE uid=?').bind(id)]);return J({ok:true});}
   if(path==='/api/me')return J({user:pub(u),rec:!!u.rhash,created:u.screated});
   if(path==='/api/stamp'){const r=await db.prepare('SELECT MAX(at) at FROM data WHERE uid=?').bind(u.id).first();return J({at:(r&&r.at)||0});}
   if(path==='/api/logout'&&m==='POST'){await db.prepare('DELETE FROM sessions WHERE token=?').bind(u.token).run();return J({ok:true});}

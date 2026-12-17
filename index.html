@@ -1068,6 +1068,14 @@ details.hhowbox[open] summary{margin-bottom:6px}
 .bxinfo{font-size:11px;color:var(--muted);margin-top:6px}
 .rdorow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.rdorow small{flex-basis:100%;font-size:12px}
 .pnow{width:100%;margin:6px 0 8px}.pnow small{font-weight:600;opacity:.8}
+.appver{text-align:center;font-size:11px;color:var(--muted);margin:18px 0 6px;opacity:.7}
+.hygc h3{margin:0 0 8px}.hyg{margin:8px 0}.hygt{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px}
+.hygin{width:58px;padding:3px 5px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700}
+.hygbar{height:8px;border-radius:6px;background:var(--card2);overflow:hidden;margin:4px 0 2px}.hygbar i{display:block;height:100%;background:linear-gradient(90deg,#18c9a0,#5aa9ff)}
+.hylog{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.hylog label{display:flex;flex-direction:column;gap:2px}.hylog input{padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
+.hywh{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}.hywr{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.hywr>span:first-child{min-width:86px}
+.hywhy{background:rgba(24,201,160,.08);border:1px solid rgba(24,201,160,.3);border-radius:12px;padding:10px;margin:8px 0;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.qlv{margin:6px 0 4px}.qlv .chips{margin-top:4px}
 
 </style>
 </head>
@@ -10138,6 +10146,154 @@ const _openSheetTD2=openSheet;openSheet=function(id){_openSheetTD2(id);try{if(cu
   const r=sh.querySelector('.result');if(r)r.innerHTML=r.innerHTML.replace(/ · day (\d) day<\/b>/,' · day $1</b>').replace(/ day<\/b>/,'</b>');
   const bs=sh.querySelector('.bigsets');if(bs){const m=bs.nextElementSibling;if(m&&/~\d+ min/.test(m.textContent))m.textContent=`~${hMin(s)} min`;bs.remove();}
   const hs=sh.querySelector('.hswap');if(hs)hs.remove();}catch(e){console.warn('td2',e);}};
+/* old tries to move day 2 (saved in the wrong place) → use your last pick as the day-2 date */
+(()=>{try{const M=LF.spMove||{};let ch=0;Object.keys(M).forEach(k=>{if(!/_2$/.test(k))return;const c=(LF.tdSplit||{})[tdBase(k)];if(c&&/^\d{4}-\d{2}-\d{2}$/.test(M[k]))c.d2=M[k];delete M[k];ch=1;});if(ch){saveLF();refresh();}}catch(e){console.warn('sp2',e);}})();
+/* version label (bottom of Home) — so you can see the update is in */
+const APPV='v101';const _renderHomeV=renderHome;renderHome=function(){_renderHomeV.apply(this,arguments);try{const v=$('v-home');if(v&&!v.querySelector('.appver'))v.insertAdjacentHTML('beforeend',`<div class="appver">Train & Play · ${APPV}</div>`);}catch(e){}};
+
+PHASE.hyb='Hybrid';
+/* ================= v101 · 🤸 Hybrid & Calisthenics plan (replaces 🦘 jump + 💪 push-up plans) · 🎯 4 goals · pull-up goals ================= */
+const HYB0=new Date(2026,11,17),HYBEND=new Date(2027,11,31,23,59);
+const hRng=seed=>{let s=(seed>>>0)||1;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};};
+const hWk0=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x;};
+const X=(n,sets,u,rest,tip)=>({n,sets,u,rest,tip});
+const rp=(n,v)=>Array(n).fill(v);
+/* the trainings · p = level (goes up every 3 weeks) · dl = light week */
+const HYT={
+ FB:[{e:'🏋️',n:'Full body · push + legs',w:'💪 push-ups + 🦘 strong legs for jumping',L:(p,s)=>[X('Push-ups',rp(s,10+2*p),'reps',75,'Body straight like a plank, chest to a fist from the floor.'),X('Table rows (under a table)',rp(s,8+p),'reps',75,'Pull your chest to the table, squeeze your back.'),X('Bulgarian split squats',rp(3,8+p),'leg',75,'Back foot on a chair, front knee over the toes.'),X('Pike push-ups',rp(3,6+p),'reps',60,'Hips high, head goes between the hands — shoulders!'),X('Single-leg glute bridge',rp(3,10+p),'leg',45,'Push through the heel, squeeze at the top.'),X('Hanging knee raises',rp(3,8+p),'reps',60,'No swinging. Knees to the chest.'),X('Plank',rp(3,40+5*p),'sec',45,'Squeeze belly and butt.'),X('Mobility flow (hips, ankles, back)',[600],'sec',0,'Slow: deep squat hold, hip flexor stretch, ankle rocks, cat-cow.')]},
+  {e:'🏋️',n:'Full body · pull + jump',w:'🦘 jump power + 🔝 pull strength',L:(p,s)=>[X('Squat jumps (land soft)',rp(s,6),'reps',90,'Jump high, land quiet like a ninja.'),X('Negative pull-ups (5 s down)',rp(s,3+Math.floor(p/2)),'reps',90,'Jump to the top, lower as slow as you can.'),X('Chair dips',rp(3,8+p),'reps',60,'Elbows back, shoulders down.'),X('Reverse lunges',rp(3,10),'leg',60,'Long step back, knee almost touches.'),X('Superman hold',rp(3,20+3*p),'sec',45,'Arms and legs up, look at the floor.'),X('Hollow hold',rp(3,20+5*p),'sec',45,'Lower back glued to the floor.'),X('Side plank',rp(3,25+3*p),'side',45,'Hips high, body in one line.'),X('Mobility flow (hips, ankles, back)',[600],'sec',0,'Slow and easy, breathe.')]},
+  {e:'🏋️',n:'Full body · strength + skills',w:'🤸 L-sit + 💪 push-ups + 🦵 one-leg strength',L:(p,s)=>[X('Diamond push-ups',rp(3,6+p),'reps',75,'Hands make a diamond under the chest.'),X('Table rows',rp(3,10+p),'reps',60,'Slow down, 2 seconds.'),X('Pistol squat to a chair',rp(3,5+Math.floor(p/2)),'leg',75,'Sit down on one leg, stand up on one leg.'),X('Wall handstand hold',rp(3,20+5*p),'sec',75,'Belly to the wall, arms straight, push the floor away.'),X('Tuck L-sit (on 2 chairs)',rp(s,10+2*p),'sec',60,'Arms straight, shoulders down, knees up.'),X('Single-leg calf raises',rp(3,15),'leg',30,'All the way up, slow down.'),X('Dead bug',rp(3,10),'side',30,'Back flat, slow.'),X('Mobility flow (hips, ankles, back)',[600],'sec',0,'Slow and easy.')]}],
+ SH:[{e:'🧱',n:'Core 20',w:'🧱 strong middle = better balance and contact in games',L:p=>[X('Plank',[40+5*p,40+5*p],'sec',30,'Belly tight.'),X('Hollow hold',[20+5*p,20+5*p],'sec',30,'Back flat.'),X('Side plank',[25+3*p,25+3*p],'side',30,'Hips up.'),X('Dead bug',[10,10],'side',30,'Slow.'),X('Bicycle crunches',[20,20],'reps',30,'Elbow to the other knee.')]},
+  {e:'🧘',n:'Mobility 20',w:'🧘 move better, fewer injuries, deeper jump load',L:()=>[X('Deep squat hold',[60,60],'sec',15,'Heels down, chest up.'),X('Hip flexor stretch',[45],'side',10,'Squeeze the butt of the back leg.'),X('Ankle rocks (knee over toes)',[15,15],'side',10,'Heel stays down.'),X('World\'s greatest stretch',[5],'side',10,'Lunge, elbow to the floor, then twist up.'),X('Shoulder dislocates (towel)',[12,12],'reps',15,'Arms straight, slow.'),X('Hamstring stretch',[45],'side',10,'Straight back.')]},
+  {e:'🦘',n:'Pogo & landing 20',w:'🦘 springy ankles = quicker, higher jumps',L:p=>[X('Pogo hops (stiff ankles)',[20,20,20],'reps',45,'Fast and small, bounce off the floor.'),X('Broad jump + stick the landing',[5,5],'reps',60,'Jump far, freeze 2 seconds.'),X('Single-leg hops in place',[10,10],'leg',45,'Quiet landing.'),X('Lateral line hops',[20,20],'reps',45,'Side to side over a line.'),X('Calf raises',[20,20],'reps',30,'Slow down.')]},
+  {e:'🔥',n:'Push-up ladder 20',w:'💪 more push-ups without getting tired',L:p=>[X('Push-up ladder 1-2-3-4-5-4-3-2-1',[25],'reps',60,'Rest 10 s between the steps.'),X('Wide push-ups',[8+p,8+p],'reps',60,'Hands wide.'),X('Slow push-ups (3 s down)',[6,6],'reps',60,'Slow down, fast up.'),X('Plank shoulder taps',[20,20],'reps',30,'Hips don\'t move.')]}],
+ HY:[{e:'🏃',k:'run',n:'Run + sprints',w:'⚡ speed for fast breaks + 🫀 a bigger engine',out:1,L:(p,s)=>[X('Easy jog (talking pace)',[480],'sec',30,'Nice and easy.'),X('Leg swings + skips + high knees',[120],'sec',30,'Get loose.'),X('20 m sprints (walk back)',rp(s+2,1),'reps',60,'Fast as you can, lean forward.'),X('30 s fast / 90 s easy',rp(s,1),'reps',90,'The fast part is 80%.'),X('Cool-down walk + stretch',[300],'sec',0,'Calves, hips, hamstrings.')]},
+  {e:'🤸',k:'calis',n:'Calisthenics circuit',w:'🤸 strength with your own body + 💪 push-ups',L:(p,s)=>[X('Push-ups',rp(s,10+p),'reps',30,'Round = all 5 exercises, then rest 90 s.'),X('Table rows',rp(s,8+p),'reps',30,'Squeeze the back.'),X('Squats',rp(s,15),'reps',30,'Deep and fast up.'),X('Tuck L-sit (2 chairs)',rp(s,10+2*p),'sec',30,'Arms straight.'),X('Hollow hold',rp(s,20+3*p),'sec',90,'Back flat.')]},
+  {e:'⚡',k:'ath',n:'Athletic: jumps + agility',w:'🦘 jump higher + ⚡ quick first step',out:1,L:(p,s)=>[X('Skips + high knees warm-up',[180],'sec',30,'Light feet.'),X('Broad jumps',rp(s,4),'reps',90,'Full power, land soft.'),X('Lateral bounds',rp(3,5),'side',60,'Stick each landing.'),X('10 m starts (from a lunge)',rp(s+1,1),'reps',45,'Explode from the first step.'),X('5-10-5 shuttle',rp(4,1),'reps',90,'Low on the turns.'),X('Tuck jumps',rp(3,5),'reps',60,'Knees to the chest.')]},
+  {e:'🔀',k:'hyb',n:'Hybrid intervals',w:'🫀 engine + 💪 strength at the same time — like a game',out:1,L:(p,s)=>[X('Easy jog',[300],'sec',30,'Warm up.'),X('Round: 200 m run + 10 push-ups + 15 squats + 10 lunges',rp(s+1,1),'reps',90,'Steady pace, no stopping inside a round.'),X('Plank',[45],'sec',0,'Finish strong.')]},
+  {e:'🏠',k:'hiit',n:'Home HIIT 40/20',w:'🫀 fitness at home, no equipment',L:(p,s)=>[X('Burpees (40 s on / 20 s off)',rp(s,40),'sec',20,'Steady, not crazy fast.'),X('Mountain climbers',rp(s,40),'sec',20,'Knees in fast.'),X('Jump squats',rp(s,40),'sec',20,'Land soft.'),X('Push-ups',rp(s,40),'sec',20,'Knees down if you need to.'),X('Plank jacks',rp(s,40),'sec',60,'Hips low.')]},
+  {e:'🧗',k:'skill',n:'Skills: handstand + L-sit',w:'🤸 L-sit and handstand — real calisthenics skills',L:(p,s)=>[X('Wrist warm-up',[90],'sec',15,'Circles + rocks on the floor.'),X('Wall handstand hold',rp(s+1,20+5*p),'sec',75,'Push the floor away.'),X('Tuck L-sit on 2 chairs',rp(s+1,10+2*p),'sec',60,'Shoulders down.'),X('Crow pose try',rp(3,10),'sec',45,'Knees on the elbows, lean forward slowly.'),X('Pike push-ups',rp(3,6+p),'reps',60,'Hips high.')]}],
+ TS:{e:'🧪',n:'Test day · 4 goals',w:'🧪 see how much you improved — every 6 weeks',L:()=>[X('Warm-up: jog + skips + 5 easy jumps',[420],'sec',60,'Warm, not tired.'),X('Vertical jump — 3 tries, write the best (cm)',['MAX'],'reps',120,'Reach the wall, chalk or tape, jump and touch.'),X('20 m sprint — 2 tries, write the best (sec)',['MAX'],'reps',180,'Someone times you, or film it.'),X('Push-ups max',['MAX'],'reps',180,'Good form only.'),X('L-sit hold (on 2 chairs) — best (sec)',['MAX'],'sec',0,'Tuck is OK at the start.')]}};
+const HYFOCUS={FB:['Slow on the way down.','Quality reps — stop 1–2 before you fail.','Breathe out on the hard part.'],SH:['Easy and calm.','Perfect form, short session.','Finish feeling fresh.'],HY:['Land soft.','Fast feet, relaxed shoulders.','Game speed on the sprints.','Steady pace — not crazy fast.'],TS:['Fresh legs. Do it before anything else.']};
+function hybWeek(ws){const wi=Math.round((ws-hWk0(HYB0))/(7*864e5));if(wi<0)return [];const R=hRng(wi*7919+13),dl=wi%4===3,test=wi>0&&wi%6===5,p=Math.min(4,Math.floor(wi/3)),s=dl?2:(p>=2?4:3);
+  const nH=dl?2:(R()<.55?3:2),items=[{k:'FB'},...(test?[{k:'TS'}]:[]),...Array(test?nH-1:nH).fill(0).map(()=>({k:'HY'})),{k:'SH'}];
+  const days=[];for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);if(d<hWk0(HYB0)||d<new Date(HYB0.getFullYear(),HYB0.getMonth(),HYB0.getDate())||d>HYBEND)continue;days.push(d);}if(!days.length)return [];
+  const load=d=>{let it=[];try{it=arDayItems(d).filter(x=>x.p!=='jump');}catch(e){}return it.length+(it.some(x=>x.game)?6:0);};
+  const preGame=d=>{const n=new Date(d);n.setDate(d.getDate()+1);try{return teamOn(n).some(t=>t.type==='game')||hGame(n);}catch(e){return false;}};
+  const sc=days.map(d=>({d,l:load(d)+R()*1.2+(preGame(d)?3:0)})),used=[],out=[];
+  items.forEach(it=>{const c=sc.filter(x=>!used.includes(+x.d)).map(x=>({...x,s:x.l+(it.k==='FB'&&[5,6].includes(x.d.getDay())?-.8:0)+(it.k!=='SH'&&out.some(o=>o.k!=='SH'&&Math.abs(o.d-x.d)<=1.1*864e5)?1.6:0)+(it.k!=='SH'&&preGame(x.d)?2:0)})).sort((a,b)=>a.s-b.s)[0];
+    if(!c)return;used.push(+c.d);out.push({k:it.k,d:c.d});});
+  const lastHY=[];return out.sort((a,b)=>a.d-b.d).map((o,j)=>{let T;
+    if(o.k==='FB')T=HYT.FB[wi%3];else if(o.k==='SH')T=HYT.SH[(wi+Math.floor(R()*4))%4];else if(o.k==='TS')T=HYT.TS;
+    else{const ok=HYT.HY.filter(t=>!lastHY.includes(t.k));T=ok[Math.floor(R()*ok.length)]||HYT.HY[0];lastHY.push(T.k);}
+    const L=T.L(p,s).map(e=>({...e,sets:dl&&e.sets.length>2?e.sets.slice(0,e.sets.length-1):e.sets}));
+    const F=HYFOCUS[o.k];return{k:o.k,d:o.d,t:hybTime(o.d,R,o.k,T.out),title:`${T.e} ${T.n}`,why:T.w,focus:F[Math.floor(R()*F.length)],dl,test:o.k==='TS',list:L,min:o.k==='FB'?(dl?55:70):o.k==='SH'?20:o.k==='TS'?45:(dl?30:40)};});}
+function hybTime(d,R,k,out){let it=[];try{it=arDayItems(d).filter(x=>x.p!=='jump');}catch(e){}const busy=it.filter(x=>x.t).map(x=>[toMin(x.t)-50,toMin(x.t)+(x.dur||60)+15]),dw=d.getDay(),hol=arHoliday(d);
+  let C=hol||dw===6?['10:00','10:30','11:00','16:00','16:30','17:00','17:30']:dw===5?['10:00','11:00','12:00','14:00','15:00']:['15:00','15:30','16:00','16:30','17:00','17:30','18:00','18:30'];
+  if(out&&!hol&&dw<5)C=C.filter(t=>toMin(t)<=toMin('17:30'));const sh=C.map(t=>[t,R()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  for(const t of sh){const m=toMin(t);if(!busy.some(([a,b])=>m>a&&m<b))return t;}return sh[0];}
+/* put the next 4 weeks into your plan (each week once — after that you can move / change them) */
+function hybTopUp(){const S=ST.jump;if(PROF)return 0;S.hybWk=S.hybWk||{};S.extras=S.extras||[];S.times=S.times||{};let n=0;const t=new Date();t.setHours(0,0,0,0);const end=new Date(t);end.setDate(t.getDate()+28);
+  for(let ws=hWk0(HYB0);ws<=end&&ws<=HYBEND;ws.setDate(ws.getDate()+7)){const wk=isoD(ws);if(S.hybWk[wk])continue;
+    hybWeek(new Date(ws)).forEach(o=>{S.extras.push({date:isoD(o.d),title:o.title,phase:o.test?'test':'extra',list:o.list,hyb:{k:o.k,why:o.why,focus:o.focus,min:o.min,dl:o.dl,test:o.test},ad:'hyb'});S.times[JUMP.base+S.extras.length-1]=o.t;n++;});S.hybWk[wk]=1;}
+  if(n){refresh();save();}return n;}
+const hybX=s=>s&&s.extra?((ST.jump.extras||[])[s.id-JUMP.base]||{}).hyb:null;
+/* old jump + push-up plans stop from Dec 17 (history stays) */
+const _refreshHY=refresh;refresh=function(){_refreshHY();try{if(PROF)return;JUMP.S.forEach(s=>{if(!s.extra&&s.date>=HYB0)s.del=true;});PUSH.S.forEach(s=>{if(s.date>=HYB0&&!(s.extra&&stOf(ST.push,s.id)))s.del=true;});
+  JUMP.S.forEach(s=>{if(s.extra&&!hybX(s)&&s.date>=HYB0&&!stOf(ST.jump,s.id))s.del=true;});}catch(e){console.warn('hyb',e);}};
+try{if(!PROF){JUMP.name='Hybrid & Calisthenics';JUMP.emoji='🤸';Object.defineProperty(JUMP,'goalLabel',{get(){return '🎯 4 goals: 🦘 jump · 💪 push-ups · ⚡ 20 m sprint · 🤸 L-sit';},configurable:true});}}catch(e){}
+/* 🎯 the 4 goals */
+const HYG=[{k:'vert',e:'🦘',n:'Vertical jump',u:'cm',lo:false},{k:'push',e:'💪',n:'Push-ups max',u:'',lo:false},{k:'sprint',e:'⚡',n:'20 m sprint',u:'s',lo:true},{k:'lsit',e:'🤸',n:'L-sit hold',u:'s',lo:false}];
+function hybHist(k){const S=ST.jump,o=[];(S.hyT||[]).forEach(t=>{if(t[k]!=null&&t[k]!=='')o.push({d:t.d,v:+t[k]});});
+  if(k==='vert')(S.maxLog||[]).forEach(m=>{const v=m.m&&m.m.vert!=null?m.m.vert:m.r;if(v!=null)o.push({d:String(m.d).slice(0,10),v:+v});});
+  if(k==='push'){const P=ST.push;Object.keys(P.results||{}).forEach(id=>{const s=PUSH.S[+id];if(s&&P.results[id]!=null)o.push({d:isoD(s.date),v:+P.results[id]});});(P.maxLog||[]).forEach(m=>{if(m.r!=null)o.push({d:String(m.d).slice(0,10),v:+m.r});});}
+  return o.sort((a,b)=>a.d<b.d?-1:1);}
+function hybGoal(g){const G=(ST.jump.hyG||{}),H=hybHist(g.k);if(G[g.k]!=null)return +G[g.k];
+  if(g.k==='vert')return +GL.jump||null;if(g.k==='push')return +GL.pmax||null;if(g.k==='sprint')return H.length?Math.round((H[0].v-.3)*100)/100:null;if(g.k==='lsit')return 20;return null;}
+function hybGoalsCard(){const rows=HYG.map(g=>{const H=hybHist(g.k),now=H.length?H[H.length-1].v:null,first=H.length?H[0].v:null,tg=hybGoal(g);
+    let pc=null;if(now!=null&&tg!=null){pc=g.lo?(first!=null&&first!==tg?(first-now)/(first-tg):now<=tg?1:0):now/tg;pc=Math.max(0,Math.min(1,pc));}
+    return `<div class="hyg"><div class="hygt"><b>${g.e} ${g.n}</b><span>${now!=null?now+g.u:'–'} <small class="muted">/ goal</small> <input class="hygin" type="number" step="${g.lo?'0.01':'1'}" inputmode="decimal" data-hyg="${g.k}" value="${tg??''}" placeholder="?">${g.u}</span></div>
+     <div class="hygbar"><i style="width:${pc==null?0:Math.round(pc*100)}%"></i></div><small class="muted">${H.length?`${H.length} test${H.length>1?'s':''} · first ${first}${g.u}`:'No test yet — log one below or on a 🧪 test day'}</small></div>`;}).join('');
+  return `<div class="card hygc"><h3>🎯 Your 4 goals</h3>${rows}<details style="margin-top:8px"><summary><b>📏 Log a test now</b></summary><div class="hylog">${HYG.map(g=>`<label><small>${g.e} ${g.n}${g.u?' ('+g.u+')':''}</small><input type="number" step="${g.lo?'0.01':'1'}" inputmode="decimal" id="hyl_${g.k}"></label>`).join('')}</div><button class="btn main" style="width:100%;margin-top:8px" data-hylog>💾 Save test</button></details></div>`;}
+/* 📅 every week until the end of 2027 */
+let HYWK=null;
+function hybWeekCard(){const t=new Date();if(!HYWK)HYWK=hWk0(t<HYB0?HYB0:t);const ws=new Date(HYWK),we=new Date(ws);we.setDate(ws.getDate()+6);const S=ST.jump,wk=isoD(ws);
+  let L;if(S.hybWk&&S.hybWk[wk])L=JUMP.A.filter(s=>hybX(s)&&s.date>=ws&&s.date<=we).map(s=>({d:s.date,t:timeOf(JUMP,s),title:s.title,why:hybX(s).why,min:hybX(s).min}));else L=hybWeek(ws);
+  const wi=Math.round((ws-hWk0(HYB0))/(7*864e5)),tag=wi%4===3?' · 🌿 light week':'',tst=wi>0&&wi%6===5?' · 🧪 test week':'';
+  return `<div class="card hywc"><div class="hywh"><button class="chip" data-hywk="-1">◀</button><b>${short(ws)} – ${short(we)}${tag}${tst}</b><button class="chip" data-hywk="1">▶</button></div>
+   ${L.length?L.map(o=>`<div class="hywr"><span>${o.d.toLocaleDateString(LOC,{weekday:'short'})} ${o.d.getDate()} · <b>${o.t}</b></span><span><b>${esc(o.title)}</b> <small class="muted">~${o.min} min</small><br><small class="muted">${esc(o.why)}</small></span></div>`).join(''):'<p class="muted">No trainings this week.</p>'}
+   <p class="muted" style="font-size:11px;margin:6px 0 0">${S.hybWk&&S.hybWk[wk]?'✅ In your plan':'👀 Preview — it goes into your plan 4 weeks before. Days and times change every week.'}</p></div>`;}
+/* 🎯 pull-up goals: 4 dates */
+const PUG0=[['2027-02-05',8,'🎂 Your birthday'],['2027-05-16',14,'5 months'],['2027-08-16',20,'8 months'],['2027-12-31',25,'End of 2027']];
+function pullNow(){const S=ST.pull,o=[];Object.keys(S.results||{}).forEach(id=>{const s=PULL.S[+id];if(s&&S.results[id]!=null)o.push({d:s.date,v:+S.results[id]});});(S.maxLog||[]).forEach(m=>{if(m.r!=null)o.push({d:new Date(m.d),v:+m.r});});
+  (S.extras||[]).forEach((x,i)=>{});return o.sort((a,b)=>a.d-b.d);}
+function pullGoalsCard(){const G=ST.pull.pug||PUG0,H=pullNow(),now=H.length?H[H.length-1].v:0,t=new Date();
+  return `<div class="card hygc"><h3>🎯 Pull-up goals</h3><p class="muted" style="font-size:12px;margin:0 0 6px">Now: <b>${now}</b> pull-ups in a row${H.length?'':' (log a max test to update)'}</p>
+   ${G.map(([d,n,l],i)=>{const left=Math.ceil((dOf(d)-t)/864e5),done=now>=n,pc=Math.min(1,now/n);return `<div class="hyg"><div class="hygt"><b>${done?'✅':'🎯'} ${l} · ${fmt(dOf(d))}</b><span><input class="hygin" type="number" inputmode="numeric" data-pug="${i}" value="${n}"> pull-ups</span></div><div class="hygbar"><i style="width:${Math.round(pc*100)}%"></i></div><small class="muted">${done?'Done! 🎉':left>0?`${left} days left · need +${n-now}`:'Date passed'}</small></div>`;}).join('')}
+   <button class="chip" style="margin-top:6px" data-pulog>📏 Log a max test</button></div>`;}
+const _renderListHY=renderList;renderList=function(){_renderListHY();try{const L=$('list');if(!L||PROF)return;if(cur==='jump')L.insertAdjacentHTML('afterbegin',hybGoalsCard()+hybWeekCard());if(cur==='pull')L.insertAdjacentHTML('afterbegin',pullGoalsCard());}catch(e){console.warn('hyl',e);}};
+/* why + focus + how hard, in the training sheet */
+const _openSheetHY=openSheet;openSheet=function(id){_openSheetHY(id);try{if(cur!=='jump')return;const s=JUMP.S[id],h=hybX(s);if(!h)return;const sh=$('sheet'),S=ST.jump,r=(S.rpe||{})[id];
+  const box=`<div class="hywhy"><div>🎯 <b>Why:</b> ${esc(h.why)}</div><div>💡 <b>Focus:</b> ${esc(h.focus)}</div><div class="muted" style="font-size:12px">~${h.min} min${h.dl?' · 🌿 light week':''}</div>
+   ${h.test?`<div class="hylog" style="margin-top:8px">${HYG.map(g=>`<label><small>${g.e} ${g.n}${g.u?' ('+g.u+')':''}</small><input type="number" step="${g.lo?'0.01':'1'}" inputmode="decimal" id="hyl_${g.k}" value="${((S.hyT||[]).find(x=>x.id===id)||{})[g.k]??''}"></label>`).join('')}</div><button class="btn main" style="width:100%;margin-top:6px" data-hylog="${id}">💾 Save test results</button>`:''}
+   <div style="margin-top:8px"><small class="muted">How hard was it? (after)</small><div class="chips">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="chip ${r===v?'on':''}" data-rpe="${id}:${v}">${v}</button>`).join('')}</div></div></div>`;
+  const h2=sh.querySelector('h2');h2&&h2.insertAdjacentHTML('afterend',box);}catch(e){console.warn('hys',e);}};
+document.addEventListener('click',e=>{const t=e.target;let b;
+  if(b=t.closest('[data-hywk]')){e.stopImmediatePropagation();const n=new Date(HYWK);n.setDate(n.getDate()+7*(+b.dataset.hywk));if(n<hWk0(HYB0)||n>HYBEND)return;HYWK=n;const c=document.querySelector('.hywc');if(c)c.outerHTML=hybWeekCard();return;}
+  if(b=t.closest('[data-hylog]')){e.stopImmediatePropagation();const S=ST.jump;S.hyT=S.hyT||[];const id=b.dataset.hylog?+b.dataset.hylog:null,o={d:isoD(id!=null?JUMP.S[id].date:new Date()),id};let any=0;
+    HYG.forEach(g=>{const v=$('hyl_'+g.k)&&$('hyl_'+g.k).value;if(v!==''&&v!=null){o[g.k]=+String(v).replace(',','.');any=1;}});if(!any){toast('Write at least one result');return;}
+    if(id!=null){const i=S.hyT.findIndex(x=>x.id===id);if(i>=0)S.hyT.splice(i,1);}S.hyT.push(o);save();renderAll();if(id!=null)openSheet(id);toast('📏 Test saved!');return;}
+  if(b=t.closest('[data-rpe]')){e.stopImmediatePropagation();const[id,v]=b.dataset.rpe.split(':').map(Number),S=ST.jump;S.rpe=S.rpe||{};S.rpe[id]=v;save();openSheet(id);toast(v>=9?'💥 Very hard — the app keeps the next one the same':v<=4?'😎 Easy — next time push a bit more':'👍 Saved');return;}
+  if(t.closest('[data-pulog]')){e.stopImmediatePropagation();const v=prompt('How many pull-ups in a row (max)?');if(v==null||v==='')return;const n=parseInt(v,10);if(isNaN(n))return;const S=ST.pull;S.maxLog=S.maxLog||[];S.maxLog.push({d:new Date().toISOString(),r:n});save();renderAll();toast('📏 Saved: '+n+' pull-ups');}},true);
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hyg){const S=ST.jump;S.hyG=S.hyG||{};if(t.value==='')delete S.hyG[t.dataset.hyg];else S.hyG[t.dataset.hyg]=+String(t.value).replace(',','.');save();renderAll();}
+  if(t.dataset&&t.dataset.pug!=null){const S=ST.pull;S.pug=JSON.parse(JSON.stringify(S.pug||PUG0));const v=parseInt(t.value,10);if(!isNaN(v))S.pug[+t.dataset.pug][1]=v;save();renderAll();}});
+setTimeout(()=>{try{if(hybTopUp())renderAll();}catch(e){console.warn('hybtop',e);}},50);
+const _renderAllHY=renderAll;let HYTD='';renderAll=function(){const d=isoD(new Date());if(HYTD!==d){HYTD=d;try{hybTopUp();}catch(e){}}_renderAllHY();};
+/* ================= 🔢 how many setup questions: ⚡ Fast · ⚖️ Medium · 🔍 High · 🧠 Max ================= */
+const QLV=[['fast','⚡','Fast',8],['med','⚖️','Medium',20],['high','🔍','High',30],['max','🧠','Max',42]];
+const QMORE=[['exp','🏋️ How long have you been training?',['New','Under 1 year','1–2 years','3+ years']],['len','⏱ How long can one training be?',['20 min','30 min','45 min','60 min','90 min']],
+ ['eq','🏠 What do you have at home?',['Pull-up bar','Dumbbells','Bands','Jump rope','Basketball hoop','Nothing'],1],['pain','🩹 Any pain or old injury?',['None','Knees','Ankles','Back','Shoulders','Wrists'],1],
+ ['when','🕐 Best time to train',['Morning','After school','Evening','It changes']],['hard','💥 How hard do you like it?',['Easy','Medium','Hard','Very hard']],
+ ['moti','🔥 What keeps you going?',['Badges','Streaks','Beating friends','Seeing progress','Music'],1],['rem','🔔 Reminders',['All','Only trainings','None']],['rest','📅 Rest day you want',['Sun','Mon','Tue','Wed','Thu','Fri','Sat','No preference']],['dream','🎯 Your #1 dream (sport or life)',null]];
+const QMAX=[['food','🍎 How do you eat?',['Normal','Vegetarian','Vegan','Kosher','Allergies']],['water','💧 Water a day',['Under 1 L','1–2 L','2 L+']],['screen','📱 Screen time goal',['None','2 h','3 h','4 h']],
+ ['music','🎵 Music while training?',['Yes','No']],['learn','🧠 How do you learn best?',['Videos','Reading steps','Someone shows me']],['with','👥 You train with',['Alone','Friends','Family','Coach'],1],
+ ['out','🌡 Train outside in rain or heat?',['Yes','Only nice weather','No']],['tired','😮‍💨 When you\'re tired you…',['Push through','Do a light version','Rest']],['goaltime','🗓 When do you want your big goal?',['3 months','6 months','1 year','2 years']],['know','📝 Anything the app should know?',null]];
+const _pfStepsQ=pfSteps;pfSteps=function(){let L=_pfStepsQ();const q=PW.qlvl||'med';
+  if(q==='fast')L=L.filter(s=>!['life','school','team','details'].includes(s));
+  if(q==='high'||q==='max'){const add=q==='max'?['more','max']:['more'],i=L.indexOf('plan');i>=0?L.splice(i,0,...add):L.push(...add);}return L;};
+const qSel=()=>{const q=PW.qlvl||'med';return `<div class="qlv"><small class="muted">How many questions? You can change it while you answer.</small><div class="chips">${QLV.map(([k,e,n,c])=>`<button class="chip ${q===k?'on':''}" data-qlv="${k}">${e} ${n} · ~${c}</button>`).join('')}</div></div>`;};
+const qStep=(L,title)=>{const M=PW.more||{};return `<div class="pfsec"><h4>${title}</h4><p class="muted" style="font-size:12px;margin:0">New questions are added at the end — your old answers stay the same.</p>${L.map(([k,q,o,multi])=>`<h5>${q}</h5>${o?`<div class="chips">${o.map(x=>{const on=multi?(M[k]||[]).includes(x):M[k]===x;return `<button class="chip ${on?'on':''}" data-qm="${k}|${multi?1:0}|${esc(x)}">${x}</button>`;}).join('')}</div>`:`<input class="wli" id="qm_${k}" maxlength="140" value="${esc(M[k]||'')}" placeholder="(optional)">`}`).join('')}</div>`;};
+const _pfDrawQ=pfDraw;pfDraw=function(){_pfDrawQ();try{const S=pfSteps(),st=S[Math.min(PW.step,S.length-1)],el=$('pfScr'),dots=el.querySelector('.pfdots');if(!dots)return;
+  if(st==='more')dots.insertAdjacentHTML('afterend',qStep(QMORE,'🔍 More about you'));if(st==='max')dots.insertAdjacentHTML('afterend',qStep(QMAX,'🧠 Even more'));
+  if(!PW.edit||PW.qadd)dots.insertAdjacentHTML('afterend',qSel());
+  if(st==='you'&&PW.qlvl==='fast'){el.querySelectorAll('.pfsec').forEach(s=>{if(/Sports you do|What do you want from the app/.test(s.querySelector('h4')?.textContent||''))s.remove();});
+    el.querySelectorAll('h5').forEach(h=>{if(/How much do you usually sleep|Height \+ weight/.test(h.textContent)){const n=h.nextElementSibling;h.remove();n&&n.remove();}});}
+  el.insertAdjacentHTML('beforeend','');try{trNode(el);}catch(e){}}catch(e){console.warn('pfq',e);}};
+const qGrab=()=>{PW.more=PW.more||{};[...QMORE,...QMAX].forEach(([k,,o])=>{if(!o){const i=$('qm_'+k);if(i)PW.more[k]=i.value.trim();}});};
+const _pfGrabQ=pfGrab;pfGrab=function(){try{_pfGrabQ();}catch(e){}qGrab();};
+const _pfFinishQ=pfFinish;pfFinish=function(mode){qGrab();const r=_pfFinishQ(mode);try{if(PROF){PROF.more=PW.more||{};PROF.qlvl=PW.qlvl||'med';profSave();}}catch(e){}return r;};
+window.addEventListener('click',e=>{const t=e.target;let b;
+  if(b=t.closest('[data-qlv]')){e.stopImmediatePropagation();try{pfGrab();}catch(_){}const S0=pfSteps(),cur0=S0[PW.step];PW.qlvl=b.dataset.qlv;const S1=pfSteps();PW.step=Math.max(0,S1.indexOf(cur0));if(PW.step<0)PW.step=0;pfDraw();return;}
+  if(b=t.closest('[data-qm]')){e.stopImmediatePropagation();const[k,multi,v]=b.dataset.qm.split('|');PW.more=PW.more||{};if(+multi){const a=PW.more[k]=PW.more[k]||[];const i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v);}else PW.more[k]=PW.more[k]===v?'':v;qGrab();pfDraw();return;}},true);
+/* ⚙️ Settings: change the question amount → 4 choices */
+function qSheet(){const q=(PROF&&PROF.qlvl)||'med';wlPop(`<h3>🔢 Setup questions</h3><p class="muted" style="font-size:13px">Now: <b>${QLV.find(x=>x[0]===q).slice(1,3).join(' ')}</b> (~${QLV.find(x=>x[0]===q)[3]} questions). Pick a new amount:</p>
+  <div class="chips">${QLV.map(([k,e,n,c])=>`<button class="chip ${k===q?'on':''}" data-qto="${k}">${e} ${n} · ~${c}</button>`).join('')}</div><div id="qOpts"></div><button class="btn sec" style="width:100%;margin-top:10px" data-close>Close</button>`);}
+let QTO=null;
+document.addEventListener('click',async e=>{const t=e.target;let b;
+  if(t.closest('[data-qopen]')){e.stopImmediatePropagation();qSheet();return;}
+  if(b=t.closest('[data-qto]')){e.stopImmediatePropagation();QTO=b.dataset.qto;document.querySelectorAll('[data-qto]').forEach(x=>x.classList.toggle('on',x===b));const more=QLV.findIndex(x=>x[0]===QTO)>QLV.findIndex(x=>x[0]===((PROF&&PROF.qlvl)||'med'));
+    $('qOpts').innerHTML=`<p style="font-size:13px;margin:10px 0 6px"><b>What do you want to do?</b></p>
+     <button class="btn sec" style="width:100%;margin-top:6px" data-qdo="edit">✏️ Change my answers</button>
+     ${more?'<button class="btn main" style="width:100%;margin-top:6px" data-qdo="add">➕ Add the new questions (keep my old answers)</button>':''}
+     <button class="btn sec" style="width:100%;margin-top:6px" data-qdo="new">🆕 Start the questions from scratch</button>
+     <button class="btn sec" style="width:100%;margin-top:6px;color:#ff6b6b" data-qdo="del">🗑 Delete my account</button>`;return;}
+  if(b=t.closest('[data-qdo]')){e.stopImmediatePropagation();const a=b.dataset.qdo;if(!PROF)return;
+    if(a==='edit'||a==='add'){PROF.qlvl=QTO||PROF.qlvl;profSave();closeSheet();pfScreen(true);PW.qlvl=PROF.qlvl;if(a==='add'){PW.qadd=1;const S=pfSteps(),i=S.indexOf('more');PW.step=i>=0?i:0;}pfDraw();return;}
+    if(a==='new'){if(!confirm('Start the setup questions again from the start? Your trainings and history stay.'))return;const pl=PROF.plans;PROF={...PROF,qlvl:QTO||PROF.qlvl,more:{}};profSave();closeSheet();pfScreen(false);PW.qlvl=PROF.qlvl;pfDraw();return;}
+    if(a==='del'){if(!accIn()){toast('Log in first');return;}const c=prompt('This deletes your account and ALL its data for ever. Type your code to confirm:');if(!c)return;
+      try{await accApi('me/delete',{code:c});ACCAPPLY=true;try{accKeys().forEach(k=>localStorage.removeItem(k));localStorage.removeItem('training-who');}finally{ACCAPPLY=false;}ACC=null;localStorage.removeItem(ACCK);toast('🗑 Account deleted');setTimeout(()=>location.reload(),800);}catch(x){toast('⚠️ '+x.message);}return;}}},true);
+const _renderSettingsQ=renderSettings;renderSettings=function(){_renderSettingsQ.apply(this,arguments);try{if(!PROF||PROF.skipped)return;const v=$('v-settings');if(v.querySelector('[data-qopen]'))return;const q=QLV.find(x=>x[0]===(PROF.qlvl||'med'));
+  const c=v.querySelector('.card');c&&c.insertAdjacentHTML('beforebegin',`<div class="card"><h3>🔢 Setup questions</h3><p class="muted" style="font-size:13px;margin:0 0 8px">${q[1]} ${q[2]} · ~${q[3]} questions</p><button class="btn sec" style="width:100%" data-qopen>Change the amount or my answers</button></div>`);}catch(e){console.warn('qset',e);}};
 
 /* ================= HEBREW (עברית) ================= */
 // Exact texts
