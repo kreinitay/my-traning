@@ -20,7 +20,7 @@ async function setup(db){if(READY)return;await db.batch([
   db.prepare('CREATE TABLE IF NOT EXISTS views(uid TEXT PRIMARY KEY,v TEXT,at INTEGER)'),
   db.prepare('CREATE TABLE IF NOT EXISTS msgs(id INTEGER PRIMARY KEY AUTOINCREMENT,grp TEXT,uid TEXT,name TEXT,emoji TEXT,txt TEXT,at INTEGER)'),
   db.prepare('CREATE TABLE IF NOT EXISTS plans(id TEXT PRIMARY KEY,uid TEXT,name TEXT,v TEXT,at INTEGER)')]);
-  for(const q of['ALTER TABLE users ADD COLUMN grp TEXT','ALTER TABLE users ADD COLUMN glabel TEXT','ALTER TABLE users ADD COLUMN rsalt TEXT','ALTER TABLE users ADD COLUMN rhash TEXT','ALTER TABLE sessions ADD COLUMN ua TEXT','ALTER TABLE sessions ADD COLUMN last INTEGER']){try{await db.prepare(q).run();}catch(e){}}
+  for(const q of['ALTER TABLE users ADD COLUMN grp TEXT','ALTER TABLE users ADD COLUMN glabel TEXT','ALTER TABLE users ADD COLUMN rsalt TEXT','ALTER TABLE users ADD COLUMN rhash TEXT','ALTER TABLE sessions ADD COLUMN ua TEXT','ALTER TABLE sessions ADD COLUMN last INTEGER','ALTER TABLE users ADD COLUMN email TEXT','ALTER TABLE users ADD COLUMN bsalt TEXT','ALTER TABLE users ADD COLUMN bhash TEXT','CREATE TABLE IF NOT EXISTS eotp(email TEXT PRIMARY KEY,salt TEXT,hash TEXT,exp INTEGER,tries INTEGER,sent INTEGER)']){try{await db.prepare(q).run();}catch(e){}}
   READY=true;}
 const DAY=864e5,SESS_DAYS=180;
 async function me(req,db){const t=(req.headers.get('authorization')||'').replace(/^Bearer\s+/,'');if(!t)return null;
@@ -48,10 +48,27 @@ async function api(req,env,path){const db=env.DB;if(!db)return J({error:'no data
     await db.prepare('UPDATE users SET fails=0,lock=0 WHERE id=?').bind(u.id).run();return J({token:await newSession(db,u.id,ua),user:pub(u)});}
   if(path==='/api/recover'&&m==='POST'){const u=await db.prepare('SELECT * FROM users WHERE id=?').bind(String(b.id||'')).first();if(!u)return J({error:'No such account'},404);
     if(u.lock>Date.now())return J({error:'Too many wrong tries — wait '+Math.ceil((u.lock-Date.now())/60000)+' min'},429);
-    const rc=String(b.recovery||'').trim().toUpperCase();if(!u.rhash||await hashCode(rc,u.rsalt)!==u.rhash){const f=u.fails+1,lock=f>=5?Date.now()+10*60000:0;await db.prepare('UPDATE users SET fails=?,lock=? WHERE id=?').bind(f>=5?0:f,lock,u.id).run();return J({error:'Wrong recovery code'},401);}
+    const rc=String(b.recovery||'').trim().toUpperCase(),isBk=!!(u.bhash&&await hashCode(rc,u.bsalt)===u.bhash);if(isBk)await db.prepare('UPDATE users SET bhash=NULL WHERE id=?').bind(u.id).run();if(!isBk&&(!u.rhash||await hashCode(rc,u.rsalt)!==u.rhash)){const f=u.fails+1,lock=f>=5?Date.now()+10*60000:0;await db.prepare('UPDATE users SET fails=?,lock=? WHERE id=?').bind(f>=5?0:f,lock,u.id).run();return J({error:'Wrong recovery code'},401);}
     if(!okCode(b.code))return J({error:'New code: 4–20 characters'},400);const salt=rnd(16),nrc=rnd(5).toUpperCase(),rs=rnd(16);
     await db.prepare('UPDATE users SET salt=?,hash=?,fails=0,lock=0,rsalt=?,rhash=? WHERE id=?').bind(salt,await hashCode(b.code,salt),rs,await hashCode(nrc,rs),u.id).run();await db.prepare('DELETE FROM sessions WHERE uid=?').bind(u.id).run();
     return J({token:await newSession(db,u.id,ua),user:pub(u),recovery:nrc});}
+  if(path==='/api/email/start'&&m==='POST'){const em=String(b.email||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return J({error:'Type a real email'},400);
+    const old=await db.prepare('SELECT sent FROM eotp WHERE email=?').bind(em).first();if(old&&Date.now()-old.sent<60000)return J({error:'Wait 1 minute before asking again'},429);
+    const n=(await db.prepare('SELECT COUNT(*) c FROM users WHERE email=?').bind(em).first()).c;
+    if(n>0){if(!env.RESEND_KEY)return J({error:'Email is not set up on the server yet (RESEND_KEY is missing)'},503);const otp=String(100000+(crypto.getRandomValues(new Uint32Array(1))[0]%900000)),salt=rnd(16);
+      await db.prepare('INSERT INTO eotp(email,salt,hash,exp,tries,sent) VALUES(?,?,?,?,0,?) ON CONFLICT(email) DO UPDATE SET salt=excluded.salt,hash=excluded.hash,exp=excluded.exp,tries=0,sent=excluded.sent').bind(em,salt,await hashCode(otp,salt),Date.now()+15*60000,Date.now()).run();
+      const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:'Bearer '+env.RESEND_KEY,'content-type':'application/json'},body:JSON.stringify({from:env.MAIL_FROM||'Train & Play <onboarding@resend.dev>',to:[em],subject:'Your Train & Play code: '+otp,text:'Your code is '+otp+'\n\nIt works for 15 minutes. If you did not ask for it, ignore this email.'})});
+      if(!r.ok)return J({error:'Could not send the email ('+r.status+')'},502);}
+    return J({ok:true});}
+  if(path==='/api/email/finish'&&m==='POST'){const em=String(b.email||'').trim().toLowerCase(),o=await db.prepare('SELECT * FROM eotp WHERE email=?').bind(em).first();
+    if(!o||o.exp<Date.now())return J({error:'The email code ran out — ask for a new one'},400);if(o.tries>=5)return J({error:'Too many wrong tries — ask for a new code'},429);
+    if(await hashCode(String(b.otp||'').trim(),o.salt)!==o.hash){await db.prepare('UPDATE eotp SET tries=tries+1 WHERE email=?').bind(em).run();return J({error:'Wrong email code ('+(4-o.tries)+' tries left)'},401);}
+    const L=(await db.prepare('SELECT id,name,emoji,color,admin FROM users WHERE email=? ORDER BY created').bind(em).all()).results;if(!L.length)return J({error:'No account has this email'},404);
+    if(!b.id){if(L.length>1)return J({pick:L.map(pub)});b.id=L[0].id;}const u=L.find(x=>x.id===b.id);if(!u)return J({error:'That account is not on this email'},400);
+    if(!okCode(b.code))return J({error:'New code: 4–20 characters'},400);const salt=rnd(16),nrc=rnd(5).toUpperCase(),rs=rnd(16),AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',bk=[...crypto.getRandomValues(new Uint8Array(5))].map(x=>AB[x%AB.length]).join(''),bs=rnd(16);
+    await db.prepare('UPDATE users SET salt=?,hash=?,fails=0,lock=0,rsalt=?,rhash=?,bsalt=?,bhash=? WHERE id=?').bind(salt,await hashCode(b.code,salt),rs,await hashCode(nrc,rs),bs,await hashCode(bk,bs),u.id).run();
+    await db.prepare('DELETE FROM eotp WHERE email=?').bind(em).run();await db.prepare('DELETE FROM sessions WHERE uid=?').bind(u.id).run();
+    const full=await db.prepare('SELECT * FROM users WHERE id=?').bind(u.id).first();return J({token:await newSession(db,u.id,ua),user:pub(full),recovery:nrc,backup:bk});}
   if(path==='/api/view'&&m==='GET'){const t=new URL(req.url).searchParams.get('t')||'';const sh=t.length>=16?await db.prepare('SELECT uid FROM shares WHERE token=?').bind(t).first():null;if(!sh)return J({error:'This link does not work anymore'},404);
     const v=await db.prepare('SELECT v,at FROM views WHERE uid=?').bind(sh.uid).first();const us=await db.prepare('SELECT name,emoji,color FROM users WHERE id=?').bind(sh.uid).first();if(!us)return J({error:'This link does not work anymore'},404);
     return J({user:us,at:v?v.at:0,view:v?JSON.parse(v.v):null});}
@@ -59,7 +76,8 @@ async function api(req,env,path){const db=env.DB;if(!db)return J({error:'no data
   if(path==='/api/me/delete'&&m==='POST'){const first=await db.prepare('SELECT id FROM users ORDER BY created LIMIT 1').first();if(first&&first.id===u.id)return J({error:'Account 1 can never be removed'},403);
     if(!okCode(b.code)||await hashCode(b.code,u.salt)!==u.hash)return J({error:'Wrong code'},401);const id=u.id;
     await db.batch([db.prepare('DELETE FROM users WHERE id=?').bind(id),db.prepare('DELETE FROM sessions WHERE uid=?').bind(id),db.prepare('DELETE FROM data WHERE uid=?').bind(id),db.prepare('DELETE FROM pub WHERE uid=?').bind(id),db.prepare('DELETE FROM photos WHERE uid=?').bind(id),db.prepare('DELETE FROM shares WHERE uid=?').bind(id),db.prepare('DELETE FROM views WHERE uid=?').bind(id),db.prepare('DELETE FROM plans WHERE uid=?').bind(id)]);return J({ok:true});}
-  if(path==='/api/me')return J({user:pub(u),rec:!!u.rhash,created:u.screated});
+  if(path==='/api/me')return J({user:pub(u),rec:!!u.rhash,created:u.screated,email:u.email||''});
+  if(path==='/api/me/email'&&m==='POST'){const em=String(b.email||'').trim().toLowerCase();if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return J({error:'Type a real email'},400);await db.prepare('UPDATE users SET email=? WHERE id=?').bind(em||null,u.id).run();return J({ok:true,email:em});}
   if(path==='/api/stamp'){const r=await db.prepare('SELECT MAX(at) at FROM data WHERE uid=?').bind(u.id).first();return J({at:(r&&r.at)||0});}
   if(path==='/api/logout'&&m==='POST'){await db.prepare('DELETE FROM sessions WHERE token=?').bind(u.token).run();return J({ok:true});}
   if(path==='/api/data'&&m==='GET'){const r=await db.prepare('SELECT k,v,at FROM data WHERE uid=?').bind(u.id).all();const o={};let at=0;r.results.forEach(x=>{o[x.k]=x.v;if(x.at>at)at=x.at;});return J({data:o,at});}
@@ -101,6 +119,9 @@ async function api(req,env,path){const db=env.DB;if(!db)return J({error:'no data
   if(path.startsWith('/api/admin/')){if(!u.admin)return J({error:'Only the admin can do this'},403);
     const first=await db.prepare('SELECT id FROM users ORDER BY created LIMIT 1').first(),isFirst=first&&b.id===first.id;
     if(isFirst&&(path==='/api/admin/remove'||(path==='/api/admin/promote'&&!b.admin)))return J({error:'Account 1 can never be removed'},403);
+    if(path==='/api/admin/code'&&m==='POST'){if(isFirst&&b.id!==u.id)return J({error:'Only Account 1 can change its own code'},403);if(!okCode(b.code))return J({error:'New code: 4–20 characters'},400);
+      const t=await db.prepare('SELECT id FROM users WHERE id=?').bind(String(b.id||'')).first();if(!t)return J({error:'No such account'},404);const salt=rnd(16);
+      await db.prepare('UPDATE users SET salt=?,hash=?,fails=0,lock=0 WHERE id=?').bind(salt,await hashCode(b.code,salt),t.id).run();if(t.id!==u.id)await db.prepare('DELETE FROM sessions WHERE uid=?').bind(t.id).run();return J({ok:true});}
     if(path==='/api/admin/invite'&&m==='POST'){if(!okCode(b.invite))return J({error:'Invite code: 4–20 characters'},400);const s=rnd(16);await db.prepare("INSERT INTO config(k,v) VALUES('invite',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(s+':'+await hashCode(b.invite,s)).run();return J({ok:true});}
     if(path==='/api/admin/remove'&&m==='POST'){if(b.id===u.id)return J({error:"You can't remove yourself"},400);await db.batch([db.prepare('DELETE FROM users WHERE id=?').bind(b.id),db.prepare('DELETE FROM sessions WHERE uid=?').bind(b.id),db.prepare('DELETE FROM data WHERE uid=?').bind(b.id),db.prepare('DELETE FROM pub WHERE uid=?').bind(b.id),db.prepare('DELETE FROM photos WHERE uid=?').bind(b.id),db.prepare('DELETE FROM shares WHERE uid=?').bind(b.id),db.prepare('DELETE FROM views WHERE uid=?').bind(b.id),db.prepare('DELETE FROM plans WHERE uid=?').bind(b.id)]);return J({ok:true});}
     if(path==='/api/admin/promote'&&m==='POST'){if(b.id===u.id&&!b.admin){const n=(await db.prepare('SELECT COUNT(*) c FROM users WHERE admin=1').first()).c;if(n<2)return J({error:'You are the only admin'},400);}

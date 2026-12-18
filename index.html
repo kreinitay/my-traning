@@ -10149,7 +10149,7 @@ const _openSheetTD2=openSheet;openSheet=function(id){_openSheetTD2(id);try{if(cu
 /* old tries to move day 2 (saved in the wrong place) → use your last pick as the day-2 date */
 (()=>{try{const M=LF.spMove||{};let ch=0;Object.keys(M).forEach(k=>{if(!/_2$/.test(k))return;const c=(LF.tdSplit||{})[tdBase(k)];if(c&&/^\d{4}-\d{2}-\d{2}$/.test(M[k]))c.d2=M[k];delete M[k];ch=1;});if(ch){saveLF();refresh();}}catch(e){console.warn('sp2',e);}})();
 /* version label (bottom of Home) — so you can see the update is in */
-const APPV='v101';const _renderHomeV=renderHome;renderHome=function(){_renderHomeV.apply(this,arguments);try{const v=$('v-home');if(v&&!v.querySelector('.appver'))v.insertAdjacentHTML('beforeend',`<div class="appver">Train & Play · ${APPV}</div>`);}catch(e){}};
+const APPV='v102';const _renderHomeV=renderHome;renderHome=function(){_renderHomeV.apply(this,arguments);try{const v=$('v-home');if(v&&!v.querySelector('.appver'))v.insertAdjacentHTML('beforeend',`<div class="appver">Train & Play · ${APPV}</div>`);}catch(e){}};
 
 PHASE.hyb='Hybrid';
 /* ================= v101 · 🤸 Hybrid & Calisthenics plan (replaces 🦘 jump + 💪 push-up plans) · 🎯 4 goals · pull-up goals ================= */
@@ -10294,6 +10294,44 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
       try{await accApi('me/delete',{code:c});ACCAPPLY=true;try{accKeys().forEach(k=>localStorage.removeItem(k));localStorage.removeItem('training-who');}finally{ACCAPPLY=false;}ACC=null;localStorage.removeItem(ACCK);toast('🗑 Account deleted');setTimeout(()=>location.reload(),800);}catch(x){toast('⚠️ '+x.message);}return;}}},true);
 const _renderSettingsQ=renderSettings;renderSettings=function(){_renderSettingsQ.apply(this,arguments);try{if(!PROF||PROF.skipped)return;const v=$('v-settings');if(v.querySelector('[data-qopen]'))return;const q=QLV.find(x=>x[0]===(PROF.qlvl||'med'));
   const c=v.querySelector('.card');c&&c.insertAdjacentHTML('beforebegin',`<div class="card"><h3>🔢 Setup questions</h3><p class="muted" style="font-size:13px;margin:0 0 8px">${q[1]} ${q[2]} · ~${q[3]} questions</p><button class="btn sec" style="width:100%" data-qopen>Change the amount or my answers</button></div>`);}catch(e){console.warn('qset',e);}};
+/* 🔑 admin: give any account a new code (you see the new one, never the old one) */
+const _adSheetC=adSheet;adSheet=async function(){await _adSheetC();try{const sh=$('sheet');let r;try{r=await accApi('admin/stats');}catch(e){return;}const U=r.users||[];
+  sh.querySelectorAll('.adrow').forEach(row=>{const nm=row.querySelector('b');if(!nm)return;const x=U.find(u=>nm.textContent.startsWith(u.name));if(!x)return;
+    row.insertAdjacentHTML('beforeend',`<button class="chip" style="margin-left:auto;align-self:center" data-adcode="${esc(x.id)}" data-adname="${esc(x.name)}">🔑 New code</button>`);});}catch(e){console.warn('adc',e);}};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-adcode]');if(!b)return;e.stopImmediatePropagation();const n=prompt(`New code for ${b.dataset.adname} (4–20 letters or numbers):`);if(!n)return;
+  if(!/^.{4,20}$/.test(n)){toast('4–20 characters');return;}try{await accApi('admin/code',{id:b.dataset.adcode,code:n});toast(`🔑 ${b.dataset.adname}'s new code: ${n}`);}catch(x){toast('⚠️ '+x.message);}},true);
+/* ================= 📧 email recovery: forgot the code AND the recovery code → email code → new code + new recovery code + 5-letter backup code ================= */
+let EMR={em:'',sent:0,pick:null,id:''};
+const _accScreenEM=accScreen;accScreen=async function(){if(ACCMODE!=='email'){await _accScreenEM();try{if(ACCMODE==='forgot'){const g=document.querySelector('#accScr [data-recgo]');g&&!document.querySelector('[data-emgo]')&&g.insertAdjacentHTML('afterend','<button class="acclink" data-emgo>📧 Forgot the recovery code too? Use your email</button>');}}catch(e){}return;}
+  let el=$('accScr');if(!el){el=document.createElement('div');el.id='accScr';document.body.appendChild(el);}
+  el.innerHTML=`<div class="accin"><button class="accback" data-recforgot>‹</button><div class="acclogo">📧</div><h2>Reset with your email</h2>
+   <p class="muted" style="font-size:13px">Works if you added a recovery email to your account (⚙️ Settings). We send you a 6-digit code.</p>
+   <input class="wli" id="emIn" type="email" inputmode="email" placeholder="Your email" value="${esc(EMR.em)}" autocomplete="email">
+   ${EMR.sent?`<input class="wli acccode" id="emOtp" inputmode="numeric" maxlength="6" placeholder="6-digit code from the email" autocomplete="one-time-code">
+     ${EMR.pick?`<p class="muted" style="font-size:13px;margin:6px 0">This email has more than 1 account — pick one:</p><div class="chips">${EMR.pick.map(u=>`<button class="chip ${EMR.id===u.id?'on':''}" data-empick="${esc(u.id)}">${esc(u.emoji)} ${esc(u.name)}</button>`).join('')}</div>`:''}
+     <input class="wli" id="emNew" type="password" autocomplete="new-password" placeholder="New code (4–20)" maxlength="20">`:''}
+   <div class="accerr" id="accErr"></div>
+   ${EMR.sent?'<button class="btn main" data-emfin style="width:100%">Reset my code</button><button class="acclink" data-emsend>Send the email again</button>':'<button class="btn main" data-emsend style="width:100%">📧 Send me a code</button>'}</div>`;try{trNode(el);}catch(e){}};
+function emCodes(r){return new Promise(res=>{const el=$('accScr');el.innerHTML=`<div class="accin"><div class="acclogo">🧾</div><h2>Save these 2 codes!</h2><p class="muted" style="font-size:13px">Take a screenshot or write them down. You need them if you forget your code again.</p>
+   <div class="card" style="text-align:center"><small class="muted">Recovery code</small><div style="font-size:24px;font-weight:900;letter-spacing:2px">${esc(r.recovery)}</div></div>
+   <div class="card" style="text-align:center;margin-top:8px"><small class="muted">Backup code (5 letters · works 1 time)</small><div style="font-size:28px;font-weight:900;letter-spacing:4px">${esc(r.backup||'')}</div></div>
+   <button class="btn main" style="width:100%;margin-top:12px" id="emOk">✅ I saved them</button></div>`;$('emOk').onclick=()=>res();});}
+window.addEventListener('click',async e=>{const t=e.target;let b;if(!t.closest('#accScr'))return;
+  if(t.closest('[data-emgo]')){e.stopImmediatePropagation();EMR={em:'',sent:0,pick:null,id:''};ACCMODE='email';accScreen();return;}
+  if(b=t.closest('[data-empick]')){e.stopImmediatePropagation();EMR.id=b.dataset.empick;document.querySelectorAll('[data-empick]').forEach(x=>x.classList.toggle('on',x===b));return;}
+  if(t.closest('[data-emsend]')){e.stopImmediatePropagation();const em=($('emIn').value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){accErr('Type your email');return;}accErr('…');
+    try{await accApi('email/start',{email:em});EMR.em=em;EMR.sent=1;EMR.pick=null;await accScreen();accErr('📧 If this email is on an account, the code is on its way (check spam too).');}catch(x){accErr('⚠️ '+x.message);}return;}
+  if(t.closest('[data-emfin]')){e.stopImmediatePropagation();const otp=($('emOtp').value||'').trim(),n=$('emNew').value;EMR.em=($('emIn').value||'').trim();if(!/^\d{6}$/.test(otp)){accErr('Type the 6-digit code from the email');return;}if(n.length<4){accErr('New code: 4–20 characters');return;}
+    if(EMR.pick&&!EMR.id){accErr('Pick the account');return;}accErr('…');
+    try{const r=await accApi('email/finish',{email:EMR.em,otp,code:n,id:EMR.id||undefined});if(r.pick){EMR.pick=r.pick;await accScreen();$('emOtp').value=otp;accErr('Pick which account, then tap Reset again');return;}
+      await emCodes(r);accErr('');const r2={...r};delete r2.recovery;await _accAfterLoginR(r2,false,false);}catch(x){accErr('⚠️ '+x.message);}return;}},true);
+/* ⚙️ Settings: recovery email */
+let MYEM=null;
+const _renderSettingsEM=renderSettings;renderSettings=function(){_renderSettingsEM.apply(this,arguments);try{if(!accIn())return;const v=$('v-settings');if(v.querySelector('[data-emset]'))return;
+  const c=v.querySelector('.card');c&&c.insertAdjacentHTML('beforebegin',`<div class="card"><h3>📧 Recovery email</h3><p class="muted" style="font-size:13px;margin:0 0 8px" id="emNow">${MYEM===null?'…':MYEM?'✅ '+esc(MYEM):'⚠️ No email yet — if you forget your code AND your recovery code, this is the only way back in.'}</p><button class="btn sec" style="width:100%" data-emset>${MYEM?'Change email':'📧 Add my email'}</button></div>`);
+  if(MYEM===null)accApi('me').then(r=>{MYEM=r.email||'';const n=$('emNow');if(n){renderSettings();}}).catch(()=>{});}catch(e){console.warn('emset',e);}};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-emset]');if(!b)return;e.stopImmediatePropagation();const em=prompt('Your email (for getting back in if you forget your codes):',MYEM||'');if(em===null)return;
+  try{const r=await accApi('me/email',{email:em.trim()});MYEM=r.email||'';document.querySelectorAll('[data-emset]').forEach(x=>x.closest('.card').remove());renderSettings();toast(MYEM?'📧 Email saved':'Email removed');}catch(x){toast('⚠️ '+x.message);}},true);
 
 /* ================= HEBREW (עברית) ================= */
 // Exact texts
